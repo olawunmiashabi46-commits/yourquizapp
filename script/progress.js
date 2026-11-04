@@ -99,6 +99,13 @@ async function loadProgress() {
             $('focus-callout').innerHTML =
                 `<i data-lucide="target" style="width:14px; height:14px; vertical-align:-2px; margin-right:4px;"></i>` +
                 `Focus area: <b>${weakestSubject}</b> (${pct}% so far). A little extra practice here will help the most.`;
+
+        // Link the weakest subject to its video lessons.
+        const lessonsLink = document.createElement('a');
+        lessonsLink.href = 'lessons.html?subject=' + encodeURIComponent(weakestSubject);
+        lessonsLink.textContent = 'Watch ' + weakestSubject + ' lessons \u2192';
+        lessonsLink.style.cssText = 'display:block; margin-top:8px; font-weight:bold; color:#1e3a8a;';
+        $('focus-callout').appendChild(lessonsLink);
         }
 
         // Day streak: consecutive calendar days with at least one attempt, ending today or yesterday
