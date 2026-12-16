@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "PrepPilot — UTME Prep",
+  "short_name": "PrepPilot",
+  "description": "A focused study companion for UTME and Post-UTME preparation.",
+  "lang": "en-NG",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8fc",
+  "theme_color": "#5368f5",
+  "icons": [
+    { "src": "/icons/preppilot-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/preppilot-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/preppilot.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
