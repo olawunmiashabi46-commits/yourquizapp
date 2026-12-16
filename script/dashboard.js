@@ -35,6 +35,15 @@ if (welcomeMessage) {
     welcomeMessage.textContent = `Welcome, ${loggedInStudent.name}! 👋`;
 }
 
+// Keep the plan visible so Free and Premium students understand their access.
+const studentPlanBadge = document.getElementById('student-plan-badge');
+if (studentPlanBadge) {
+    const premiumActive = loggedInStudent.plan === 'premium' &&
+        (!loggedInStudent.planExpiresAt || new Date(loggedInStudent.planExpiresAt) > new Date());
+    studentPlanBadge.textContent = premiumActive ? '✦ PREMIUM PLAN' : 'FREE PLAN';
+    studentPlanBadge.classList.toggle('premium', premiumActive);
+}
+
 // ======================================
 // START QUIZ (SOLO MODE)
 // ======================================
@@ -259,7 +268,7 @@ document.getElementById('progress-button').addEventListener('click', function ()
 // ======================================
 // KEEP THE PLAN IN STEP WITH THE SERVER
 // If a payment was applied while this device wasn't looking (for example the
-// student paid, lost connection, and the Paystack webhook upgraded them), the
+// student plan changed elsewhere), the
 // saved copy of their plan is out of date. Check once, and if it changed,
 // refresh the page so the right buttons appear.
 // ======================================

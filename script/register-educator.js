@@ -81,25 +81,25 @@ registerButton.addEventListener('click', async () => {
     registerButton.textContent = 'Creating account...';
 
     try {
-        const { data: auth, error: signUpErr } = await supabase.auth.signUp({ email, password });
-        if (signUpErr) throw signUpErr;
-        if (!auth.session) {
-            return generalFail('Email confirmation is still switched on in Supabase. Ask the site owner to turn it off.');
-        }
-
-        const { error: insertErr } = await supabase.from('educators').insert({
-            auth_id: auth.user.id,
-            full_name: fullName,
+        const redirectTo = new URL('login.html?verified=1', window.location.href).href;
+        const { data: auth, error: signUpErr } = await supabase.auth.signUp({
             email,
-            phone,
-            subjects,
-            bio
+            password,
+            options: {
+                emailRedirectTo: redirectTo,
+                data: { account_type: 'educator', full_name: fullName, phone, subjects, bio }
+            }
         });
-        if (insertErr) throw insertErr;
+        if (signUpErr) throw signUpErr;
+        if (!auth.user) throw new Error('We could not start your registration. Please try again.');
 
-        await supabase.auth.signOut();
-        alert('Registration successful! Please login with your new account.');
-        window.location.href = 'login.html';
+        // The database trigger creates the educator profile from this metadata.
+        // This supports email confirmation flows where Supabase returns no session.
+        if (auth.session) await supabase.auth.signOut();
+        errorMessage.style.color = '#167a5b';
+        errorMessage.textContent = 'Account created. Check your email and open the verification link before logging in.';
+        registerButton.disabled = true;
+        registerButton.textContent = 'Check your email';
     } catch (err) {
         console.error('Educator registration error:', err);
         const m = (err.message || '').toLowerCase();

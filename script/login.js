@@ -6,6 +6,13 @@ const identifierInput = $('username');
 const passwordInput = $('password');
 const loginButton = $('login-button');
 const errorMessage = $('error-message');
+const resendConfirmationButton = $('resend-confirmation');
+const forgotPasswordLink = $('forgot-password-link');
+const loginParams = new URLSearchParams(window.location.search);
+if (loginParams.get('verified') === '1') {
+    errorMessage.style.color = '#167a5b';
+    errorMessage.textContent = 'Email verified. You can now log in to PrepPilot.';
+}
 const upgradePanel = $('upgrade-panel');
 const upgradeButton = $('upgrade-button');
 
@@ -47,6 +54,7 @@ function fail(msg) {
     clearAllFieldErrors(LOGIN_FIELD_IDS);
     clearAllFieldErrors(UPGRADE_FIELD_IDS);
     errorMessage.textContent = msg;
+    if (resendConfirmationButton) resendConfirmationButton.hidden = true;
     resetLoginButton();
 }
 
@@ -73,6 +81,39 @@ function setupPasswordToggle(inputId, buttonId) {
     });
 }
 setupPasswordToggle('password', 'toggle-password');
+
+if (forgotPasswordLink) {
+    forgotPasswordLink.addEventListener('click', async (event) => {
+        event.preventDefault();
+        let email = identifierInput.value.trim().toLowerCase();
+        if (!email) {
+            fieldFail('username', 'Enter your email or username first so we know where to send the reset link.');
+            return;
+        }
+        forgotPasswordLink.setAttribute('aria-disabled', 'true');
+        forgotPasswordLink.textContent = 'Sending reset link…';
+        try {
+            if (!email.includes('@')) {
+                const { data, error } = await supabase.rpc('login_email_for', { p_username: email });
+                if (error) throw error;
+                email = data;
+            }
+            if (!email) throw new Error('We could not find an email for that username. Enter your email address instead.');
+            const redirectTo = new URL('reset-password.html', window.location.href).href;
+            const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+            if (error) throw error;
+            errorMessage.textContent = 'If that account can receive password resets, a link has been sent. Check your inbox and spam folder.';
+            errorMessage.style.color = '#167a5b';
+        } catch (err) {
+            console.error('Password reset request failed:', err);
+            errorMessage.textContent = err.message || 'Could not send the reset link. Please try again.';
+            errorMessage.style.color = '';
+        } finally {
+            forgotPasswordLink.removeAttribute('aria-disabled');
+            forgotPasswordLink.textContent = 'Forgot password?';
+        }
+    });
+}
 
 // After a successful sign-in: find the profile, save session info, redirect
 async function finishLogin() {
@@ -148,7 +189,14 @@ loginButton.addEventListener('click', async () => {
         }
 
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) return fail('Incorrect username/email or password.');
+        if (error) {
+            if (error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message || '')) {
+                fail('Please verify your email first. Open the confirmation link we sent, then try logging in again.');
+                if (resendConfirmationButton) resendConfirmationButton.hidden = false;
+                return;
+            }
+            return fail('Incorrect username/email or password.');
+        }
 
         await finishLogin();
     } catch (err) {
@@ -201,5 +249,37 @@ upgradeButton.addEventListener('click', async () => {
         upgradeButton.textContent = 'Upgrade my account';
     }
 });
+
+if (resendConfirmationButton) {
+    resendConfirmationButton.addEventListener('click', async () => {
+        let email = identifierInput.value.trim().toLowerCase();
+        if (!email) {
+            errorMessage.textContent = 'Enter your email or username above first.';
+            return;
+        }
+        resendConfirmationButton.disabled = true;
+        resendConfirmationButton.textContent = 'Sending…';
+        try {
+            if (!email.includes('@')) {
+                const { data, error } = await supabase.rpc('login_email_for', { p_username: email });
+                if (error) throw error;
+                email = data;
+            }
+            if (!email) throw new Error('We could not find an email for that username. Enter your email address instead.');
+            const { error } = await supabase.auth.resend({
+                type: 'signup',
+                email,
+                options: { emailRedirectTo: new URL('login.html?verified=1', window.location.href).href }
+            });
+            if (error) throw error;
+            errorMessage.textContent = 'Verification email sent. Check your inbox and spam folder.';
+            resendConfirmationButton.hidden = true;
+        } catch (err) {
+            errorMessage.textContent = err.message || 'Could not resend the email. Please try again.';
+            resendConfirmationButton.disabled = false;
+            resendConfirmationButton.textContent = 'Resend verification email';
+        }
+    });
+}
 
 $('create-account-button').addEventListener('click', () => { window.location.href = 'register.html'; });

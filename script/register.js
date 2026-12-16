@@ -89,26 +89,25 @@ registerButton.addEventListener('click', async () => {
         if (freeErr) throw freeErr;
         if (!free) return fieldFail('username', 'This username is already taken.');
 
-        const { data: auth, error: signUpErr } = await supabase.auth.signUp({ email, password });
-        if (signUpErr) throw signUpErr;
-        if (!auth.session) {
-            return generalFail('Email confirmation is still switched on in Supabase. Ask the site owner to turn it off.');
-        }
-
-        const { error: insertErr } = await supabase.from('students').insert({
-            auth_id: auth.user.id,
-            name: fullName,
-            username,
+        const redirectTo = new URL('login.html?verified=1', window.location.href).href;
+        const { data: auth, error: signUpErr } = await supabase.auth.signUp({
             email,
-            phone,
-            exam_type: examType,
-            category: ''
+            password,
+            options: {
+                emailRedirectTo: redirectTo,
+                data: { account_type: 'student', full_name: fullName, username, phone, exam_type: examType }
+            }
         });
-        if (insertErr) throw insertErr;
+        if (signUpErr) throw signUpErr;
+        if (!auth.user) throw new Error('We could not start your registration. Please try again.');
 
-        await supabase.auth.signOut();
-        alert('Registration successful! Please login with your new account.');
-        window.location.href = 'login.html';
+        // The database trigger creates the student profile from this metadata.
+        // This also works when Supabase withholds a session until email is verified.
+        if (auth.session) await supabase.auth.signOut();
+        errorMessage.style.color = '#167a5b';
+        errorMessage.textContent = 'Account created. Check your email and open the verification link before logging in.';
+        registerButton.disabled = true;
+        registerButton.textContent = 'Check your email';
     } catch (err) {
         console.error('Registration error:', err);
         const m = (err.message || '').toLowerCase();
