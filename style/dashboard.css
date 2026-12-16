@@ -134,3 +134,24 @@ footer {
     font-size: 13px;
     margin-top: 25px;
 }
+/* PrepPilot refreshed student overview */
+body{display:block;align-items:initial;justify-content:initial;padding:30px 20px;background:#f6f7fc;color:#17213c;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.dashboard-container{max-width:1040px;width:100%;margin:0 auto}
+.dashboard-header,.dashboard-card{border:1px solid #e7eaf2;border-radius:18px;box-shadow:0 12px 34px rgba(23,33,60,.055);background:#fff}
+.dashboard-header{padding:23px 26px;text-align:left;display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.dashboard-header h1{font-size:25px;letter-spacing:-.8px;color:#17213c;margin-bottom:8px}
+.dashboard-header p{color:#6d7891}
+.dashboard-card{padding:24px 26px}
+.dashboard-card h2{font-size:19px;letter-spacing:-.3px;color:#17213c}
+.dashboard-card>p{color:#6d7891}
+.dashboard-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dashboard-actions button{height:55px;border:1px solid #e4e7f0;background:#fff;color:#283757;border-radius:12px;font-size:14px;justify-content:flex-start;padding:0 16px}
+.dashboard-actions button:hover{background:#f2f3ff;border-color:#8690f6;color:#4e5fe0;transform:translateY(-2px)}
+#logout-button{background:#fff3f2;border-color:#f5d6d3;color:#b3433a}
+#logout-button:hover{background:#ffe9e7}
+.champ-banner{border-radius:14px!important;padding:15px 17px!important;margin:0 0 12px!important;box-shadow:none!important}
+.champ-banner-title{font-size:16px!important}
+footer{color:#8992a7}
+@media(max-width:740px){body{padding:17px 12px 30px}.dashboard-header{padding:19px;flex-direction:column}.dashboard-header h1{font-size:22px}.dashboard-card{padding:19px}.dashboard-actions{grid-template-columns:1fr 1fr;gap:9px}.dashboard-actions button{height:52px;padding:0 10px;font-size:12px;gap:7px}.dashboard-actions button i{width:17px;height:17px}.logout-section{margin-top:12px}}
+@media(max-width:410px){.dashboard-actions{grid-template-columns:1fr}.dashboard-actions button{justify-content:flex-start;padding-left:16px}}
+.student-plan-badge{display:inline-flex;align-items:center;margin:3px 0 10px;padding:5px 9px;border-radius:999px;background:#eff1ff;color:#4d5fdd;font-size:11px;font-weight:800;letter-spacing:.35px}.student-plan-badge.premium{background:#fff3dc;color:#92610e}
