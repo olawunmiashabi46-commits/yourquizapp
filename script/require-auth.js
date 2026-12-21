@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { supabase, SUPABASE_URL } from './supabase.js';
 
 // UI/page guard for signed-in workspaces. Supabase RLS and authenticated Functions
 // remain the authorization boundary for records/actions; static source is never secret.
@@ -15,7 +15,10 @@ try {
   if (!session?.access_token) throw new Error('sign-in required');
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user?.id) throw new Error('session invalid');
-  const pageSession = await fetch('/api/session', { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` } });
+  const pageSession = await fetch('/api/session', { method: 'POST', headers: {
+    Authorization: `Bearer ${session.access_token}`,
+    'X-PrepPilot-Supabase-URL': SUPABASE_URL
+  } });
   if (!pageSession.ok) throw new Error('secure page session unavailable');
 
   let profile;

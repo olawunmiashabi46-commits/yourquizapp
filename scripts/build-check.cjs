@@ -68,12 +68,33 @@ const staticDirs = new Set(['icons', 'script', 'style', 'vendor']);
 for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
   if (entry.isDirectory() && staticDirs.has(entry.name)) {
     fs.cpSync(path.join(root, entry.name), path.join(output, entry.name), { recursive: true });
-  } else if (entry.isFile() && (/\.html$|\.js$|\.json$|\.webmanifest$/i.test(entry.name) || entry.name === '_routes.json')) {
-    fs.copyFileSync(path.join(root, entry.name), path.join(output, entry.name));
+  } else if (entry.isFile() && (/\.html$|\.js$|\.json$|\.webmanifest$/i.test(entry.name) || entry.name === '_routes.json' || entry.name === '_headers')) {
+    const source = path.join(root, entry.name);
+    const target = path.join(output, entry.name);
+    if (/\.html$/i.test(entry.name)) {
+      const buildId = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).build;
+      let html = fs.readFileSync(source, 'utf8');
+      // Query-version local JS/CSS URLs so the browser HTTP cache and older
+      // service-worker cache keys cannot confuse assets from successive commits.
+      html = html.replace(/((?:src|href)=["'])([^"']+\.(?:css|js))(?:\?[^"']*)?(["'])/gi, (whole, attr, ref, quote) => {
+        if (/^(?:https?:|data:|\/\/)/i.test(ref)) return whole;
+        return `${attr}${ref}?v=${encodeURIComponent(buildId)}${quote}`;
+      });
+      fs.writeFileSync(target, html);
+    } else {
+      fs.copyFileSync(source, target);
+    }
   }
 }
 if (!fs.existsSync(path.join(output, 'index.html'))) failures.push('dist/index.html was not staged');
 if (!fs.existsSync(path.join(output, '_routes.json'))) failures.push('dist/_routes.json was not staged');
+if (!fs.existsSync(path.join(output, '_headers'))) failures.push('dist/_headers cache policy was not staged');
+try {
+  const buildId = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).build;
+  const builtHome = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
+  if (!builtHome.includes(`style/preppilot.css?v=${encodeURIComponent(buildId)}`)) failures.push('dist/index.html is missing build-versioned CSS references');
+  if (!builtHome.includes(`pwa-register.js?v=${encodeURIComponent(buildId)}`)) failures.push('dist/index.html is missing build-versioned JavaScript references');
+} catch (error) { failures.push(`build asset versioning: ${error.message}`); }
 if (!fs.existsSync(path.join(root, 'functions', 'api', 'tutor.js'))) failures.push('Pages Function source missing at functions/api/tutor.js');
 if (!fs.existsSync(path.join(root, 'functions', 'api', 'admin-login.js'))) failures.push('Pages admin login Function source missing');
 if (failures.length) {

@@ -1,39 +1,7 @@
-// ======================================
-// SUPABASE CONNECTION
-// ======================================
+// Browser-safe Supabase configuration. The publishable key is intentionally public;
+// never place a Supabase service-role key in this module or any browser asset.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-import {
-    createClient
-} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-
-// ======================================
-// SUPABASE PROJECT DETAILS
-// ======================================
-
-const supabaseUrl =
-    'https://leblwhnkcwlhmcjjhtse.supabase.co';
-
-
-const supabasePublishableKey =
-    'sb_publishable_YUf854seJwPQcoEE1j9FAw_PUpvQKbo';
-
-
-// ======================================
-// CREATE SUPABASE CLIENT
-// ======================================
-
-const supabase =
-    createClient(
-        supabaseUrl,
-        supabasePublishableKey
-    );
-
-
-// ======================================
-// EXPORT CLIENT
-// ======================================
-
-export {
-    supabase
-};
+export const SUPABASE_URL = 'https://leblwhnkcwlhmcjjhtse.supabase.co';
+export const SUPABASE_ANON_KEY = 'sb_publishable_YUf854seJwPQcoEE1j9FAw_PUpvQKbo';
+export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);

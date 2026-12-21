@@ -21,7 +21,7 @@ function redirectToLogin(url) {
   const next = `${url.pathname}${url.search}`;
   const login = new URL('/login.html', url.origin);
   login.searchParams.set('next', next);
-  return Response.redirect(login, 302);
+  return new Response(null, { status: 302, headers: { Location: login.toString(), 'Cache-Control': 'no-store' } });
 }
 async function hasProfile(env, token, userId, accountType) {
   if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return false;

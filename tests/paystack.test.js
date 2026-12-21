@@ -123,6 +123,7 @@ test('Pages middleware redirects unauthenticated direct protected-page requests 
   const request = new Request('https://preppilot.test/novel.html?chapter=2');
   const response = await pageMiddleware({ request, env, next: async () => new Response('page') });
   assert.equal(response.status, 302);
+  assert.equal(response.headers.get('Cache-Control'), 'no-store');
   const location = new URL(response.headers.get('Location'));
   assert.equal(location.pathname, '/login.html');
   assert.equal(location.searchParams.get('next'), '/novel.html?chapter=2');
@@ -155,6 +156,30 @@ test('Page session endpoint validates bearer session and issues a short-lived Ht
   assert.match(response.headers.get('Set-Cookie'), /Max-Age=180/);
   const cleared = await clearPageSession();
   assert.match(cleared.headers.get('Set-Cookie'), /Max-Age=0/);
+});
+
+test('session hand-off explicitly detects a different browser and Cloudflare Supabase project URL', async () => {
+  const request = new Request('https://preppilot.test/api/session', { method: 'POST', headers: {
+    Authorization: 'Bearer valid-session-token',
+    'X-PrepPilot-Supabase-URL': 'https://different-project.supabase.co'
+  } });
+  const response = await createPageSession({ request, env });
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.code, 'SUPABASE_URL_MISMATCH');
+});
+
+test('session hand-off distinguishes a Supabase anon-key rejection from a bad user token', async t => {
+  const previous = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({ message: 'Invalid API key' }, { status: 401 });
+  t.after(() => { globalThis.fetch = previous; });
+  const request = new Request('https://preppilot.test/api/session', { method: 'POST', headers: {
+    Authorization: 'Bearer some-session-token', 'X-PrepPilot-Supabase-URL': env.SUPABASE_URL
+  } });
+  const response = await createPageSession({ request, env });
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.code, 'SUPABASE_ANON_KEY_REJECTED');
 });
 
 test('webhook rejects unsigned requests before processing event data', async t => {

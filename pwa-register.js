@@ -1,7 +1,15 @@
 (() => {
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
-      .catch(error => console.warn('PrepPilot offline shell unavailable:', error)));
+    window.addEventListener('load', async () => {
+      try {
+        const registration = await navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' });
+        // Check the worker script on normal app loads; the old worker used a cache-first
+        // strategy for unversioned CSS/JS and could preserve stale assets across releases.
+        if (navigator.onLine) await registration.update();
+      } catch (error) {
+        console.warn('PrepPilot offline shell unavailable:', error);
+      }
+    });
   }
   // Small first-launch brand moment in installed mode; never blocks ordinary web navigation.
   const standalone = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;

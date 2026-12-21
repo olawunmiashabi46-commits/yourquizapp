@@ -1,31 +1,39 @@
-# PrepPilot — corrected Cloudflare Pages workspace status
+# PrepPilot — caching and login diagnostic correction status
 
-**Existing target:** `prep-pilot-app` · `olawunmiashabi46-commits/yourquizapp` branch `main`  
-**Build marker prepared:** `PP-CF-20261215.2`  
-**Workspace:** `/home/user/PrepPilot`
+**Cloudflare Pages project:** `prep-pilot-app` · **Repository:** `olawunmiashabi46-commits/yourquizapp`, branch `main`  
+**Prepared source marker:** `PP-CF-20261215.3` · **Source:** `/home/user/PrepPilot`
 
-## Corrections made
+## Findings
 
-- Added Cloudflare Pages middleware protection for student/educator page delivery (including clean URLs and `.html` paths). Pages require a short-lived HttpOnly session cookie issued by `/api/session` after Supabase Auth validation; middleware also checks the appropriate student/educator profile. Browser-side auth guard is an additional check, not the only check. Logout clears the cookie.
-- Added protected-feature links on the public homepage that route through login and preserve a safe local return target. Premium plan remains public to compare at ₦5,000 / two months; its action routes through login, and Paystack initialization still independently requires an authenticated, email-confirmed account.
-- Corrected contrast source: broad background overrides caused the dark educator promo and dark login hero to become pale while retaining light copy. CSS now restores saturated branded gradients and readable foreground/background pairings; signup surfaces and feature text received more legible colors.
-- Novel Study remains optional-PDF. The app already has an in-browser PDF reader, local chapter checklist, reading log, open recall prompts, timer, and 55 original chapter-check questions. The questions are described as original/non-official and the source notes they were cross-referenced with a public chapter-summary index; they are not validated against a full supplied edition. No PDF is present in workspace. The PDF reader now requires `application/pdf` and displays an optional/missing message rather than embedding an HTML fallback page.
-- Paystack integration/source from the previous preparation remains. Premium browser flow uses Paystack; payment attempt history migration remains unapplied. The exact deployed `apply_payment` RPC and its idempotency/two-month expiry behavior are not available to verify, so production activation remains an explicit Supabase review/test gate.
-- Updated environment guide with exact function variables and a manual Vercel-to-Cloudflare transfer checklist. The workspace cannot inspect Vercel dashboard variable values. No Vercel project or settings were changed.
+- The deployed public home page returned `PP-CF-20261215.2` when inspected; the current prepared corrections are not deployed yet.
+- Deployed static responses showed `Cache-Control: public, max-age=0, must-revalidate` for HTML, JS, CSS, service worker and version info. There was no evidence in these public headers of a long-lived edge cache for those resources.
+- The project service worker used cache-first for unversioned CSS/JS. This is the identified stale-resource bug and fits the difference between normal and hard refresh. It is corrected in source.
+- The public browser Supabase config points to a Supabase project; that Auth settings endpoint returned 200 from the workspace and a deliberately malformed token returned a normal Supabase invalid-JWT response, not a network failure. This did not test a real user login.
+- The deployed `/api/session` endpoint is routed and gave 401 when called without a bearer session; missing Cloudflare variables in its Function would return 503. This indicates its Supabase bindings are non-empty, but does not prove the configured project/key values match the frontend.
+- The old login UI converted post-login session/profile failures into a generic network message. That is a confirmed diagnostic defect. New code surfaces categorized errors and checks the website Supabase project URL against Cloudflare's value. No service-role key is sent to the client.
+- Cloudflare account build logs and Supabase dashboard logs were not accessible here (Cloudflare connector unsupported in this session; Supabase not connected). No valid student credentials were available. The exact account-specific failure therefore remains unconfirmed until a successful/failed real login is observed against the updated deployment.
 
-## Current Cloudflare setup
+## Changes
 
-Build command `npm run build`; output directory `dist`; framework preset None; root directory repository root. Keep Pages Functions at root `functions/`. `_routes.json` contains `/api/*` and protected page routes (clean and `.html`).
+- `service-worker.js`: v4 worker; network-first for online navigation and assets; Cache Storage is an offline fallback; prior PrepPilot cache versions are removed on activation.
+- `pwa-register.js`: `updateViaCache: 'none'` and an online worker update check.
+- `_headers`: revalidation policy for static assets; no-store/no-cache for HTML, service worker, deployment info.
+- `scripts/build-check.cjs`: build-ID query versioning for local CSS/JS asset references, stages `_headers`, validates the versioned output.
+- `script/login.js`: clearer distinction between Auth/network failure, server session hand-off, Cloudflare/Supabase project mismatch, invalid function anon key, and profile/RLS errors.
+- `script/supabase.js`: exports browser-safe public Supabase configuration; contains no service-role key.
+- `functions/api/session.js`: project URL mismatch check and safe error categorization while retaining Supabase server-side session validation.
+- `script/require-auth.js`: sends the public project URL for the same mismatch diagnostic and maintains existing protected-page checks.
+- `tests/cloudflare-cache.test.js` (new) and `tests/paystack.test.js`: added cache/update and session configuration regression tests.
+- `package.json`: runs all test files in `npm test` and `npm run build`.
+- Documentation updated, including `CLOUDFLARE-LOGIN-CACHE-TROUBLESHOOTING.md`.
 
-Required for auth/page protection: `SUPABASE_URL`, `SUPABASE_ANON_KEY` in Pages. Required only for Paystack payment backend: `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY`; `PAYSTACK_WEBHOOK_SECRET` for timestamped webhook signature; `PAYSTACK_PUBLIC_KEY` optional mode cross-check. Optional future Tutor: `OPENAI_API_KEY`, `OPENAI_MODEL`. Existing admin endpoint: `ADMIN_PASS_KEY` if used. Never commit secrets.
-
-## Validation performed
+## Validation
 
 - `npm run check`: passed.
-- `npm test`: **8 of 8 mocked tests passed**, covering checkout pricing/initialization, successful verified activation path, failed payment no activation, webhook HMAC, unsigned webhook denial, protected-page redirects, authenticated middleware page pass, and session-cookie issue/clear.
-- `npm run build`: passed; validates 54 JavaScript files, 38 HTML pages, routes, manifest/icons; stages 114 static files to `dist/`; mocked tests pass.
-- Wrangler Pages local preview compiled successfully. Unauthenticated `/novel`, `/dashboard`, `/upgrade`, and `/educator-dashboard` requests returned 302 to login with the requested page preserved; public `/` returned 200. Missing environment bindings were not configured in the preview, so no real auth calls were tested.
+- `npm test`: **13 tests passed** (cache policy/worker update, Paystack mocks, session mismatch diagnostics and protected page checks).
+- `npm run build`: passed; validated 55 JavaScript files and 38 HTML pages, staged 115 static assets and Pages `_headers` in `dist/`; 13 tests passed again.
+- Live public endpoint checks were read-only. No Cloudflare deploy, account log access, real user login, Vercel change, credential change, or database update was performed.
 
-## Not performed / remaining
+## Next steps
 
-No GitHub push, Cloudflare deployment, Vercel variable inspection/transfer, production DB change or actual Paystack/OpenAI request was made. The user must manually transfer values through provider dashboards. Verify Supabase RLS, apply/review the additive Paystack table migration only after inspection, and verify the existing `apply_payment` RPC's reference idempotency, plan codes, two-month expiry. Test with controlled accounts and Paystack Test Mode before production. Live credentials are not approved/configured.
+Deploy the prepared files to the existing GitHub `main` branch and let the existing Pages project deploy them. Verify `/version.json` is `PP-CF-20261215.3`, test regular navigation without hard refresh, and try one existing account. If sign-in still fails, the new UI should distinguish the failing stage; use the request/status-only DevTools guidance in `CLOUDFLARE-LOGIN-CACHE-TROUBLESHOOTING.md`. Do not share passwords, cookies, access tokens, or keys.

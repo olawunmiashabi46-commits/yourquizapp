@@ -1,0 +1,17 @@
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/login
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/login.html
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/service-worker.js
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/version.json
+  Cache-Control: no-store, no-cache, must-revalidate

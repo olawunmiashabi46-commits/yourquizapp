@@ -1,5 +1,5 @@
 // LOGIN (Supabase Auth) - students and educators, plus one-time upgrade for old accounts
-import { supabase } from './supabase.js';
+import { supabase, SUPABASE_URL } from './supabase.js';
 
 const $ = (id) => document.getElementById(id);
 const identifierInput = $('username');
@@ -59,8 +59,16 @@ let pendingLegacy = null; // { username, password }
 async function establishProtectedPageSession() {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.access_token) throw new Error('Please sign in again to open your account.');
-    const response = await fetch('/api/session', { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` } });
-    if (!response.ok) throw new Error('Secure page access is not configured yet. Please contact the site administrator.');
+    const response = await fetch('/api/session', { method: 'POST', headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'X-PrepPilot-Supabase-URL': SUPABASE_URL
+    } });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        if (result.code === 'SUPABASE_URL_MISMATCH' || result.code === 'SUPABASE_ANON_KEY_REJECTED' || response.status === 503) throw new Error(result.message || 'Cloudflare Pages cannot validate the Supabase settings. Check its SUPABASE_URL and SUPABASE_ANON_KEY.');
+        if (response.status === 401) throw new Error(result.message || 'Supabase sign-in succeeded, but Cloudflare rejected the session. Confirm the Pages SUPABASE_URL points to the same project as this website.');
+        throw new Error(result.message || `Cloudflare session check failed (HTTP ${response.status}).`);
+    }
 }
 
 // Old versions saved plain-text passwords on the device - remove them
@@ -82,7 +90,7 @@ function fail(msg) {
 (async function autoLogin() {
     const { data } = await supabase.auth.getSession();
     if (data.session) {
-        try { await finishLogin(); } catch (e) { console.error(e); }
+        try { await finishLogin(); } catch (e) { console.error('Existing Supabase session hand-off failed:', e); errorMessage.textContent = e.message || 'Could not restore your sign-in session. Please log in again.'; }
     } else {
         localStorage.removeItem('loggedInStudent');
         localStorage.removeItem('loggedInEducator');
@@ -136,10 +144,11 @@ if (forgotPasswordLink) {
 // After a successful sign-in: find the profile, save session info, redirect
 async function finishLogin() {
     await establishProtectedPageSession();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) throw new Error('No session');
+    const { data: { user }, error: userError } = await supabase.auth.getUser();
+    if (userError || !user) throw new Error('Supabase Auth did not return a valid user after sign-in. Please try again.');
 
-    const { data: student } = await supabase.from('students').select('*').eq('auth_id', user.id).maybeSingle();
+    const { data: student, error: studentError } = await supabase.from('students').select('*').eq('auth_id', user.id).maybeSingle();
+    if (studentError) throw new Error('You are signed in, but PrepPilot could not read your student profile. Check Supabase table access and Row Level Security for this account.');
     if (student) {
         localStorage.setItem('loggedInStudent', JSON.stringify({
             id: student.id,
@@ -155,7 +164,8 @@ async function finishLogin() {
         return;
     }
 
-    const { data: educator } = await supabase.from('educators').select('*').eq('auth_id', user.id).maybeSingle();
+    const { data: educator, error: educatorError } = await supabase.from('educators').select('*').eq('auth_id', user.id).maybeSingle();
+    if (educatorError) throw new Error('You are signed in, but PrepPilot could not read your educator profile. Check Supabase table access and Row Level Security for this account.');
     if (educator) {
         localStorage.setItem('loggedInEducator', JSON.stringify({
             id: educator.id,
@@ -219,8 +229,11 @@ loginButton.addEventListener('click', async () => {
 
         await finishLogin();
     } catch (err) {
-        console.error('Login error:', err);
-        fail('Unable to log in right now. Please check your network and try again.');
+        console.error('Login flow failed:', err);
+        const networkFailure = err?.name === 'TypeError' || /failed to fetch|network error|load failed/i.test(err?.message || '');
+        fail(networkFailure
+            ? 'Could not reach Supabase Auth. Check your connection and the deployed Supabase project URL/key; if the service is reachable, inspect the browser Network panel for the failed request.'
+            : (err?.message || 'Login could not be completed. Please try again.'));
     }
 });
 
