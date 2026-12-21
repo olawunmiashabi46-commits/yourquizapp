@@ -1,0 +1,7 @@
+{
+  "application": "PrepPilot",
+  "version": "1.2.0",
+  "build": "PP-CF-20261215.1",
+  "platform": "Cloudflare Pages",
+  "note": "Prepared in workspace; verify this build ID at /version.json after deployment."
+}

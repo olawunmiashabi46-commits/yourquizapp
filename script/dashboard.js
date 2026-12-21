@@ -22,6 +22,7 @@ const welcomeMessage = document.getElementById('welcome-message');
 const startQuizButton = document.getElementById('start-quiz-button');
 const resultsButton = document.getElementById('results-button');
 const leaderboardButton = document.getElementById('leaderboard-button');
+const novelButton = document.getElementById('novel-button');
 const joinQuizButton = document.getElementById('join-quiz-button');
 const createQuizButton = document.getElementById('create-quiz-button');
 const adminLoginButton = document.getElementById('admin-login-button');
@@ -32,7 +33,9 @@ const logoutButton = document.getElementById('logout-button');
 // ======================================
 
 if (welcomeMessage) {
-    welcomeMessage.textContent = `Welcome, ${loggedInStudent.name}! 👋`;
+    welcomeMessage.textContent = `Good to see you again, ${loggedInStudent.name}. Ready for a focused session?`;
+    const avatar = document.getElementById('student-avatar');
+    if (avatar) avatar.textContent = String(loggedInStudent.name || 'Student').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 }
 
 // Keep the plan visible so Free and Premium students understand their access.
@@ -48,6 +51,11 @@ if (studentPlanBadge) {
 // START QUIZ (SOLO MODE)
 // ======================================
 
+const focusButton = document.getElementById('dashboard-focus-button');
+if (focusButton && startQuizButton) {
+    focusButton.addEventListener('click', () => startQuizButton.click());
+}
+
 if (startQuizButton) {
     startQuizButton.addEventListener('click', function () {
         // Tag session as Solo Mode before going to subject selection
@@ -58,7 +66,7 @@ if (startQuizButton) {
         };
 
         localStorage.setItem('joinedQuiz', JSON.stringify(quizSession));
-        window.location.href = 'index.html';
+        window.location.href = 'select-subjects.html';
     });
 }
 
@@ -94,6 +102,9 @@ if (leaderboardButton) {
     leaderboardButton.addEventListener('click', function () {
         window.location.href = 'leaderboard.html';
     });
+}
+if (novelButton) {
+    novelButton.addEventListener('click', () => { window.location.href = 'novel.html'; });
 }
 
 // ======================================
@@ -262,6 +273,85 @@ document.getElementById('progress-button').addEventListener('click', function ()
         btn.addEventListener('click', function () {
             window.location.href = 'learn.html';
         });
+    }
+})();
+
+// ======================================
+// STUDENT-SPECIFIC DASHBOARD SNAPSHOT
+// All figures come from this student's saved solo attempts; no demo numbers.
+// ======================================
+(async function loadDashboardSnapshot() {
+    try {
+        const { supabase } = await import('./supabase.js');
+        const { data, error } = await supabase
+            .from('solo_attempts')
+            .select('completed_at, total_questions, correct_answers, percentage, per_subject')
+            .eq('student_id', loggedInStudent.id)
+            .order('completed_at', { ascending: false })
+            .limit(100);
+        if (error) throw error;
+        const attempts = data || [];
+        const attemptCount = document.getElementById('dashboard-attempt-count');
+        const questionCount = document.getElementById('dashboard-questions-count');
+        const average = document.getElementById('dashboard-average');
+        if (attemptCount) attemptCount.textContent = attempts.length.toLocaleString();
+        const totalQuestions = attempts.reduce((sum, item) => sum + (Number(item.total_questions) || 0), 0);
+        if (questionCount) questionCount.textContent = totalQuestions.toLocaleString();
+        const recent = attempts.slice(0, 5);
+        const mean = recent.length ? recent.reduce((sum, item) => sum + (Number(item.percentage) || 0), 0) / recent.length : null;
+        if (average) average.textContent = mean === null ? '—' : Math.round(mean) + '%';
+
+        const bars = document.getElementById('dashboard-week-bars');
+        const note = document.getElementById('dashboard-activity-note');
+        if (bars) {
+            bars.replaceChildren();
+            const today = new Date();
+            const days = [];
+            for (let offset = 6; offset >= 0; offset--) {
+                const day = new Date(today);
+                day.setHours(0, 0, 0, 0);
+                day.setDate(today.getDate() - offset);
+                days.push(day);
+            }
+            const counts = days.map((day) => attempts.filter((attempt) => {
+                const date = new Date(attempt.completed_at);
+                return !Number.isNaN(date.getTime()) && date.toDateString() === day.toDateString();
+            }).length);
+            const peak = Math.max(1, ...counts);
+            days.forEach((day, index) => {
+                const column = document.createElement('div'); column.className = 'week-day';
+                const track = document.createElement('div'); track.className = 'week-bar-track';
+                const fill = document.createElement('div'); fill.className = 'week-bar-fill';
+                fill.style.height = Math.max(counts[index] ? 12 : 4, counts[index] / peak * 100) + '%';
+                fill.title = counts[index] + (counts[index] === 1 ? ' completed session' : ' completed sessions');
+                track.append(fill);
+                const label = document.createElement('span'); label.className = 'week-day-label'; label.textContent = day.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2);
+                column.append(track, label); bars.append(column);
+            });
+            if (note) note.textContent = attempts.length
+                ? attempts.length + ' saved session' + (attempts.length === 1 ? '' : 's') + ' in your practice history.'
+                : 'Complete your first practice session and your activity will appear here.';
+        }
+
+        const subjectTotals = {};
+        attempts.forEach((attempt) => Object.entries(attempt.per_subject || {}).forEach(([subject, value]) => {
+            if (!subjectTotals[subject]) subjectTotals[subject] = { correct: 0, attempted: 0 };
+            subjectTotals[subject].correct += Number(value.score) || 0;
+            subjectTotals[subject].attempted += Number(value.attempted != null ? value.attempted : value.total) || 0;
+        }));
+        const focus = Object.entries(subjectTotals)
+            .filter(([, value]) => value.attempted > 0)
+            .sort((a, b) => (a[1].correct / a[1].attempted) - (b[1].correct / b[1].attempted))[0];
+        const focusTitle = document.getElementById('dashboard-focus-title');
+        const focusCopy = document.getElementById('dashboard-focus-copy');
+        if (focus && focusTitle && focusCopy) {
+            focusTitle.textContent = 'Give ' + focus[0] + ' a little attention';
+            focusCopy.textContent = 'Your saved attempts show ' + Math.round(focus[1].correct / focus[1].attempted * 100) + '% accuracy here. A short revision session can help build confidence.';
+        }
+    } catch (error) {
+        console.warn('Dashboard study snapshot could not be loaded:', error.message);
+        const note = document.getElementById('dashboard-activity-note');
+        if (note) note.textContent = 'Study activity is temporarily unavailable. Your account and quizzes are unaffected.';
     }
 })();
 

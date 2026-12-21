@@ -15,36 +15,9 @@
         href="style/dashboard.css"
     >
 
-<style>
-.champ-banner {
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 12px;
-    cursor: pointer;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-left: 5px solid #cbd5e1;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-    transition: all 0.2s ease;
-}
-.champ-banner:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
-}
-.champ-banner-premium { border-left-color: #2563eb; }
-.champ-banner-free { border-left-color: #d97706; }
-.champ-banner-label {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.03em;
-    margin-bottom: 6px;
-}
-.champ-banner-premium .champ-banner-label { color: #2563eb; }
-.champ-banner-free .champ-banner-label { color: #d97706; }
-.champ-banner-label i { width: 14px; height: 14px; }
-.champ-banner-title { font-size: 17px; font-weight: bold; color: #0f172a; }
-.champ-banner-sub { font-size: 13px; color: #64748b; margin-top: 4px; }
-</style>
-</head>
+<link rel="stylesheet" href="style/aurora.css">
+<link rel="stylesheet" href="style/assistant.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/preppilot-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PrepPilot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4358e8"><link rel="stylesheet" href="style/polish.css"></head>
 
 <body>
 
@@ -52,50 +25,46 @@
 
         <!-- HEADER -->
 
-        <div class="dashboard-header">
-
-            <div>
-
-                <h1>PrepPilot</h1>
-                <span id="student-plan-badge" class="student-plan-badge">Student account</span>
-
-                <!-- PREMIUM CHAMPIONSHIP BANNER -->
-                <div id="champ-banner-premium" class="champ-banner champ-banner-premium" style="display:none;">
-                    <div class="champ-banner-label"><i data-lucide="trophy"></i> Premium Championship</div>
-                    <div class="champ-banner-title" id="champ-banner-premium-title"></div>
-                    <div class="champ-banner-sub" id="champ-banner-premium-sub"></div>
+        <header class="dashboard-header">
+            <div class="dashboard-hero-copy">
+                <div class="dashboard-brandline"><span class="dashboard-brandmark" aria-hidden="true">✦</span><span>PrepPilot</span><span class="brand-divider"></span><span class="brand-context">YOUR LEARNING SPACE</span></div>
+                <div class="dashboard-welcome-row"><div><p class="dashboard-kicker">A LITTLE PROGRESS, EVERY DAY</p><h1>Make today <span>count.</span></h1><p id="welcome-message" class="welcome-message">Welcome back, Student!</p></div><div class="dashboard-hero-identity"><span id="student-avatar" class="student-avatar" aria-label="Student profile">S</span><span id="student-plan-badge" class="student-plan-badge">Student account</span></div></div>
+                <div class="dashboard-event-stack">
+                    <div id="champ-banner-premium" class="champ-banner champ-banner-premium" style="display:none;">
+                        <div class="champ-banner-label"><i data-lucide="trophy"></i> Premium Championship</div>
+                        <div class="champ-banner-title" id="champ-banner-premium-title"></div>
+                        <div class="champ-banner-sub" id="champ-banner-premium-sub"></div>
+                    </div>
+                    <div id="champ-banner-free" class="champ-banner champ-banner-free" style="display:none;">
+                        <div class="champ-banner-label"><i data-lucide="trophy"></i> Free Championship — ₦2,000 to enter</div>
+                        <div class="champ-banner-title" id="champ-banner-free-title"></div>
+                        <div class="champ-banner-sub" id="champ-banner-free-sub"></div>
+                    </div>
                 </div>
-
-                <!-- FREE CHAMPIONSHIP BANNER -->
-                <div id="champ-banner-free" class="champ-banner champ-banner-free" style="display:none;">
-                    <div class="champ-banner-label"><i data-lucide="trophy"></i> Free Championship — ₦2,000 to enter</div>
-                    <div class="champ-banner-title" id="champ-banner-free-title"></div>
-                    <div class="champ-banner-sub" id="champ-banner-free-sub"></div>
-                </div>
-
-                <p id="welcome-message">
-                    Welcome, Student!
-                </p>
-
             </div>
-
-        </div>
+            <div class="dashboard-hero-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-book"><span>✦</span><b>LEARN</b><small>one question at a time</small></div><span class="art-spark spark-one">✧</span><span class="art-spark spark-two">✦</span></div>
+        </header>
 
 
         <!-- DASHBOARD CONTENT -->
 
-        <div class="dashboard-content">
+        <main class="dashboard-content">
+            <section class="prep-overview" aria-labelledby="prep-overview-title">
+                <div class="section-heading-row"><div><p class="dashboard-kicker">YOUR MOMENTUM</p><h2 id="prep-overview-title">Preparation at a glance</h2></div><a class="text-link" href="progress.html">Full progress <span aria-hidden="true">↗</span></a></div>
+                <div class="stat-grid">
+                    <article class="stat-card stat-violet"><span class="stat-icon"><i data-lucide="clipboard-check"></i></span><div><span class="stat-label">Practice sessions</span><strong id="dashboard-attempt-count">—</strong><small>completed so far</small></div></article>
+                    <article class="stat-card stat-teal"><span class="stat-icon"><i data-lucide="layers-3"></i></span><div><span class="stat-label">Questions tried</span><strong id="dashboard-questions-count">—</strong><small>across your subjects</small></div></article>
+                    <article class="stat-card stat-blue"><span class="stat-icon"><i data-lucide="chart-no-axes-column-increasing"></i></span><div><span class="stat-label">Recent average</span><strong id="dashboard-average">—</strong><small>from your recent practice</small></div></article>
+                </div>
+                <div class="momentum-grid">
+                    <section class="momentum-card activity-card"><div class="momentum-heading"><div><h3>This week</h3><p>Completed practice sessions, by day</p></div><span class="week-chip">LAST 7 DAYS</span></div><div id="dashboard-week-bars" class="week-bars" role="img" aria-label="Weekly completed practice sessions"></div><p id="dashboard-activity-note" class="activity-note">Your activity will appear here after your first completed practice.</p></section>
+                    <section class="momentum-card next-step-card"><span class="next-step-icon"><i data-lucide="sparkles"></i></span><p class="dashboard-kicker">RECOMMENDED NEXT STEP</p><h3 id="dashboard-focus-title">Start with a short practice session</h3><p id="dashboard-focus-copy">Choose your subjects and try a timed JAMB practice. Your results will help personalize this space.</p><button id="dashboard-focus-button" class="focus-button" type="button">Start a practice <span aria-hidden="true">→</span></button></section>
+                </div>
+            </section>
 
             <div class="dashboard-card">
 
-                <h2>
-                    <i data-lucide="graduation-cap"></i>
-                    Student Dashboard
-                </h2>
-
-                <p>
-                    Welcome to your quiz dashboard. Choose an option below to continue.
-                </p>
+                <div class="section-heading-row quick-access-heading"><div><p class="dashboard-kicker">PICK UP WHERE YOU LEFT OFF</p><h2><i data-lucide="command"></i> Quick access</h2><p>Jump straight into the part of your prep you need today.</p></div></div>
 
 
                 <!-- MAIN BUTTONS GRID -->
@@ -180,6 +149,12 @@
                     </button>
 
 
+                    <!-- UTME NOVEL STUDY -->
+                    <button id="novel-button">
+                        <i data-lucide="book-open-check"></i>
+                        <span>UTME Novel Study</span>
+                    </button>
+
                     <!-- LEADERBOARD -->
 
                     <button id="leaderboard-button">
@@ -249,7 +224,7 @@
 
             </div>
 
-        </div>
+        </main>
 
 
         <!-- FOOTER -->
@@ -257,7 +232,7 @@
         <footer>
 
             <p>
-                JAMB Quiz App © 2026 · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a>
+                PrepPilot © 2026 · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a>
             </p>
 
         </footer>
@@ -277,6 +252,10 @@
         src="script/dashboard.js"
     ></script>
 
-</body>
+<div id="pp-assistant-root"></div>
+<script src="vendor/react/react.production.min.js"></script>
+<script src="vendor/react/react-dom.production.min.js"></script>
+<script type="module" src="script/web-assistant.js"></script>
+<script src="pwa-register.js"></script></body>
 
 </html>

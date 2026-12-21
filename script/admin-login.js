@@ -103,7 +103,7 @@ adminLoginForm.addEventListener("submit", async (event) => {
 
             throw new Error(
                 result.message ||
-                "The admin API is not available on Live Server. Open the Vercel website to test the passkey."
+                "The admin API is unavailable in this static preview. Use the Cloudflare Pages deployment or a local Pages Functions preview."
             );
 
         }

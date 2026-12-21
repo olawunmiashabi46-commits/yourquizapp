@@ -1,9 +1,16 @@
 {
   "name": "preppilot-learning-app",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
+  "type": "module",
   "description": "PrepPilot student and educator learning platform",
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
   "scripts": {
-    "check": "node --check script/login.js && node --check script/register.js && node --check script/register-educator.js"
+    "check": "node --check script/login.js && node --check script/register.js && node --check script/register-educator.js && node --check script/reset-password.js && node --check script/dashboard.js && node --check script/script.js && node --check script/quiz.js && node --check script/web-assistant.js",
+    "build": "node scripts/build-check.cjs && node --test tests/paystack.test.js",
+    "test": "node --test tests/paystack.test.js"
   }
 }
