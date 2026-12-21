@@ -89,7 +89,11 @@ registerButton.addEventListener('click', async () => {
         if (freeErr) throw freeErr;
         if (!free) return fieldFail('username', 'This username is already taken.');
 
-        const redirectTo = new URL('login.html?verified=1', window.location.href).href;
+        const loginReturn = new URL('login.html', window.location.href);
+        loginReturn.searchParams.set('verified', '1');
+        const requestedNext = new URLSearchParams(window.location.search).get('next');
+        if (requestedNext) loginReturn.searchParams.set('next', requestedNext);
+        const redirectTo = loginReturn.href;
         const { data: auth, error: signUpErr } = await supabase.auth.signUp({
             email,
             password,

@@ -63,6 +63,7 @@ showSection(location.hash.slice(1));
 
 $('logout-button').addEventListener('click', async () => {
     await supabase.auth.signOut();
+    await fetch('/api/session', { method: 'DELETE' }).catch(() => {});
     localStorage.removeItem('loggedInEducator');
     window.location.href = 'login.html';
 });

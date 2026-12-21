@@ -28,6 +28,7 @@ form.addEventListener('submit', async (event) => {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) throw error;
     await supabase.auth.signOut();
+    await fetch('/api/session', { method: 'DELETE' }).catch(() => {});
     form.hidden = true;
     status.style.color = '#167a5b';
     status.textContent = 'Your password has been changed. You can now log in with your new password.';

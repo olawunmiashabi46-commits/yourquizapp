@@ -1,30 +1,31 @@
-# PrepPilot — workspace preparation and validation status
+# PrepPilot — corrected Cloudflare Pages workspace status
 
-**Project:** `/home/user/PrepPilot` · **Target:** existing `olawunmiashabi46-commits/yourquizapp`, production branch `main` (owner-specified; not verified from Git remote).
+**Existing target:** `prep-pilot-app` · `olawunmiashabi46-commits/yourquizapp` branch `main`  
+**Build marker prepared:** `PP-CF-20261215.2`  
+**Workspace:** `/home/user/PrepPilot`
 
-## Cloudflare Pages preparation
+## Corrections made
 
-- Preserved the existing multi-page PrepPilot application; no duplicate app or framework rewrite.
-- Cloudflare Pages configuration: root directory, preset None, build `npm run build`, output `dist`; Pages Functions remain in root `functions/`, with `_routes.json` applying them to `/api/*`.
-- Prior Pages preparation includes admin-login Function, version marker, static build check, docs and Vercel route removal. No Vercel account/environment setting was touched.
-- OpenAI Tutor remains server-side and is prepared for `OPENAI_API_KEY` and `OPENAI_MODEL`; no key was provided or tested.
+- Added Cloudflare Pages middleware protection for student/educator page delivery (including clean URLs and `.html` paths). Pages require a short-lived HttpOnly session cookie issued by `/api/session` after Supabase Auth validation; middleware also checks the appropriate student/educator profile. Browser-side auth guard is an additional check, not the only check. Logout clears the cookie.
+- Added protected-feature links on the public homepage that route through login and preserve a safe local return target. Premium plan remains public to compare at ₦5,000 / two months; its action routes through login, and Paystack initialization still independently requires an authenticated, email-confirmed account.
+- Corrected contrast source: broad background overrides caused the dark educator promo and dark login hero to become pale while retaining light copy. CSS now restores saturated branded gradients and readable foreground/background pairings; signup surfaces and feature text received more legible colors.
+- Novel Study remains optional-PDF. The app already has an in-browser PDF reader, local chapter checklist, reading log, open recall prompts, timer, and 55 original chapter-check questions. The questions are described as original/non-official and the source notes they were cross-referenced with a public chapter-summary index; they are not validated against a full supplied edition. No PDF is present in workspace. The PDF reader now requires `application/pdf` and displays an optional/missing message rather than embedding an HTML fallback page.
+- Paystack integration/source from the previous preparation remains. Premium browser flow uses Paystack; payment attempt history migration remains unapplied. The exact deployed `apply_payment` RPC and its idempotency/two-month expiry behavior are not available to verify, so production activation remains an explicit Supabase review/test gate.
+- Updated environment guide with exact function variables and a manual Vercel-to-Cloudflare transfer checklist. The workspace cannot inspect Vercel dashboard variable values. No Vercel project or settings were changed.
 
-## Paystack implementation status
+## Current Cloudflare setup
 
-- Premium student UI now calls authenticated Paystack initialization; server derives the fixed ₦5,000 (500,000 kobo) student price, records reference/attempt, then sends the user to Paystack checkout. Server verification is required after return; browser redirect alone cannot grant Premium.
-- Added server-side Paystack initialization, verification, signed webhook, attempt history routes and server helper. Webhook handling verifies signature and then queries Paystack transaction verification before activation. Callback/webhook use a claim/processing guard and existing `apply_payment` RPC.
-- Added an additive SQL migration for new, server-only `paystack_payment_attempts` history. It has NOT been applied. Existing tables and payment records were not changed.
-- Critical gate: this workspace has no definition of deployed `apply_payment` and no live database connection. Its signature/idempotency/reference behavior and compatibility with Paystack are unverified. The migration and RPC must be inspected/tested in a safe Supabase environment before enabling payment activation in production.
-- Old Flutterwave and Monnify routes/helpers remain in source and are not called by the updated Premium UI. Do not configure those providers for the current Paystack UI.
-- No Paystack keys, OpenAI key, external payments, or real provider testing were used. Automated checks use a mocked local backend only.
+Build command `npm run build`; output directory `dist`; framework preset None; root directory repository root. Keep Pages Functions at root `functions/`. `_routes.json` contains `/api/*` and protected page routes (clean and `.html`).
+
+Required for auth/page protection: `SUPABASE_URL`, `SUPABASE_ANON_KEY` in Pages. Required only for Paystack payment backend: `SUPABASE_SERVICE_ROLE_KEY`, `PAYSTACK_SECRET_KEY`; `PAYSTACK_WEBHOOK_SECRET` for timestamped webhook signature; `PAYSTACK_PUBLIC_KEY` optional mode cross-check. Optional future Tutor: `OPENAI_API_KEY`, `OPENAI_MODEL`. Existing admin endpoint: `ADMIN_PASS_KEY` if used. Never commit secrets.
 
 ## Validation performed
 
 - `npm run check`: passed.
-- `npm test`: passed, 5 local mocked tests (initialization/server pricing, successful server verification/RPC, failure does not activate, webhook signature, unsigned webhook rejection).
-- `npm run build`: passed; 51 JavaScript files and 38 HTML pages validated, 113 static files staged in `dist`; the same five mocked tests passed.
-- These are local checks, not Cloudflare deployment or external-service proof.
+- `npm test`: **8 of 8 mocked tests passed**, covering checkout pricing/initialization, successful verified activation path, failed payment no activation, webhook HMAC, unsigned webhook denial, protected-page redirects, authenticated middleware page pass, and session-cookie issue/clear.
+- `npm run build`: passed; validates 54 JavaScript files, 38 HTML pages, routes, manifest/icons; stages 114 static files to `dist/`; mocked tests pass.
+- Wrangler Pages local preview compiled successfully. Unauthenticated `/novel`, `/dashboard`, `/upgrade`, and `/educator-dashboard` requests returned 302 to login with the requested page preserved; public `/` returned 200. Missing environment bindings were not configured in the preview, so no real auth calls were tested.
 
-## Not done
+## Not performed / remaining
 
-No GitHub push, Cloudflare deploy, Supabase migration/write, production setting change, actual Paystack transaction or OpenAI request was performed. This workspace has no Git remote; earlier generated files are not assumed uploaded. See `CLOUDFLARE-DEPLOYMENT.md` and `CLOUDFLARE-ENVIRONMENT-SETUP.md` for remaining beginner-facing steps and gates.
+No GitHub push, Cloudflare deployment, Vercel variable inspection/transfer, production DB change or actual Paystack/OpenAI request was made. The user must manually transfer values through provider dashboards. Verify Supabase RLS, apply/review the additive Paystack table migration only after inspection, and verify the existing `apply_payment` RPC's reference idempotency, plan codes, two-month expiry. Test with controlled accounts and Paystack Test Mode before production. Live credentials are not approved/configured.

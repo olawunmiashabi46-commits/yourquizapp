@@ -151,6 +151,7 @@ if (logoutButton) {
 
         // Sign out of the secure login too
         import('./supabase.js').then(m => m.supabase.auth.signOut());
+        fetch('/api/session', { method: 'DELETE' }).catch(() => {});
 
         // Remove current login session
         localStorage.removeItem('loggedInStudent');

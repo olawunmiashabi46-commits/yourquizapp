@@ -38,6 +38,11 @@ try {
 try {
   const routes = JSON.parse(fs.readFileSync(path.join(root, '_routes.json'), 'utf8'));
   if (routes.version !== 1 || !routes.include?.includes('/api/*')) failures.push('_routes.json: API route include rule is missing');
+  for (const required of ['/dashboard.html','/novel.html','/upgrade.html','/educator-dashboard.html','/dashboard','/novel','/upgrade','/educator-dashboard']) {
+    if (!routes.include?.includes(required)) failures.push(`_routes.json: protected page route missing ${required}`);
+  }
+  if (!fs.existsSync(path.join(root, 'functions', '_middleware.js'))) failures.push('Pages protected-page middleware is missing');
+  if (!fs.existsSync(path.join(root, 'functions', 'api', 'session.js'))) failures.push('Pages authenticated-session endpoint is missing');
 } catch (error) { failures.push(`_routes.json: ${error.message}`); }
 for (const html of files.filter(file => file.endsWith('.html'))) {
   const text = fs.readFileSync(html, 'utf8');

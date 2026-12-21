@@ -9,6 +9,20 @@ const errorMessage = $('error-message');
 const resendConfirmationButton = $('resend-confirmation');
 const forgotPasswordLink = $('forgot-password-link');
 const loginParams = new URLSearchParams(window.location.search);
+const studentReturnPages = new Set(['dashboard.html','progress.html','result.html','quiz.html','join-quiz.html','leaderboard.html','lessons.html','learn.html','championship.html','chat.html','chat-rooms.html','novel.html','select-subjects.html','upgrade.html','payment-result.html','educators.html']);
+function redirectAfterLogin(accountType) {
+    const fallback = accountType === 'educator' ? 'educator-dashboard.html' : 'dashboard.html';
+    const raw = loginParams.get('next');
+    if (!raw) return window.location.replace(fallback);
+    let target;
+    try { target = new URL(raw, window.location.origin); } catch { return window.location.replace(fallback); }
+    if (target.origin !== window.location.origin || target.pathname.includes('\\\\')) return window.location.replace(fallback);
+    const rawPage = target.pathname.split('/').filter(Boolean).pop() || fallback;
+    const page = rawPage.includes('.') ? rawPage : `${rawPage}.html`;
+    const allowed = accountType === 'educator' ? new Set(['educator-dashboard.html','create-quiz.html']) : studentReturnPages;
+    if (!allowed.has(page)) return window.location.replace(fallback);
+    window.location.replace(`${page}${target.search}${target.hash}`);
+}
 if (loginParams.get('verified') === '1') {
     errorMessage.style.color = '#167a5b';
     errorMessage.textContent = 'Email verified. You can now log in to PrepPilot.';
@@ -42,6 +56,12 @@ function fieldFail(fieldId, msg) {
 }
 
 let pendingLegacy = null; // { username, password }
+async function establishProtectedPageSession() {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) throw new Error('Please sign in again to open your account.');
+    const response = await fetch('/api/session', { method: 'POST', headers: { Authorization: `Bearer ${session.access_token}` } });
+    if (!response.ok) throw new Error('Secure page access is not configured yet. Please contact the site administrator.');
+}
 
 // Old versions saved plain-text passwords on the device - remove them
 localStorage.removeItem('studentAccounts');
@@ -62,8 +82,6 @@ function fail(msg) {
 (async function autoLogin() {
     const { data } = await supabase.auth.getSession();
     if (data.session) {
-        if (localStorage.getItem('loggedInStudent')) return (window.location.href = 'dashboard.html');
-        if (localStorage.getItem('loggedInEducator')) return (window.location.href = 'educator-dashboard.html');
         try { await finishLogin(); } catch (e) { console.error(e); }
     } else {
         localStorage.removeItem('loggedInStudent');
@@ -117,6 +135,7 @@ if (forgotPasswordLink) {
 
 // After a successful sign-in: find the profile, save session info, redirect
 async function finishLogin() {
+    await establishProtectedPageSession();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error('No session');
 
@@ -132,7 +151,7 @@ async function finishLogin() {
             planExpiresAt: student.plan_expires_at || null
         }));
         localStorage.removeItem('loggedInEducator');
-        window.location.href = 'dashboard.html';
+        redirectAfterLogin('student');
         return;
     }
 
@@ -146,7 +165,7 @@ async function finishLogin() {
             planExpiresAt: educator.plan_expires_at || null
         }));
         localStorage.removeItem('loggedInStudent');
-        window.location.href = 'educator-dashboard.html';
+        redirectAfterLogin('educator');
         return;
     }
 
@@ -282,4 +301,7 @@ if (resendConfirmationButton) {
     });
 }
 
-$('create-account-button').addEventListener('click', () => { window.location.href = 'register.html'; });
+$('create-account-button').addEventListener('click', () => {
+    const next = loginParams.get('next');
+    window.location.href = next ? `register.html?next=${encodeURIComponent(next)}` : 'register.html';
+});

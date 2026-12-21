@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="style/lessons.css">
 <link rel="stylesheet" href="style/aurora.css">
 <link rel="stylesheet" href="style/assistant.css">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/preppilot-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PrepPilot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4358e8"><link rel="stylesheet" href="style/polish.css"></head>
-<body>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/preppilot-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PrepPilot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4358e8"><link rel="stylesheet" href="style/polish.css"><script>document.documentElement.classList.add('pp-auth-checking')</script><style>html.pp-auth-checking body{visibility:hidden}html.pp-auth-checking{background:#e8eaff}</style></head>
+<body data-require-account="student">
 
 <div class="page-header">
   <a id="back-link" href="learn.html"><i data-lucide="arrow-left"></i></a>
@@ -28,5 +28,5 @@
 <script src="vendor/react/react.production.min.js"></script>
 <script src="vendor/react/react-dom.production.min.js"></script>
 <script type="module" src="script/web-assistant.js"></script>
-<script src="pwa-register.js"></script></body>
+<script src="pwa-register.js"></script><script type="module" src="script/require-auth.js"></script></body>
 </html>

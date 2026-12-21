@@ -1,53 +1,61 @@
-# Cloudflare Pages environment setup — PrepPilot
+# PrepPilot environment setup and Vercel-to-Cloudflare checklist
 
-This guide is for the existing PrepPilot Pages project connected to `olawunmiashabi46-commits/yourquizapp` on production branch `main`. Do not paste keys into Arena, source files, GitHub, browser developer tools, screenshots or support tickets.
+This guide is for the existing Cloudflare Pages project `prep-pilot-app` and existing repo `olawunmiashabi46-commits/yourquizapp` on `main`. Keep your Vercel project and its variables intact until you have confirmed Cloudflare works. I cannot read your Vercel dashboard values from this project workspace; do not paste keys into this conversation.
 
-## 1. Where to enter variables
+## Exact variable inventory from current source
 
-Cloudflare Dashboard → **Workers & Pages** → your existing PrepPilot Pages project → **Settings** → **Variables and Secrets**. Configure Preview first, validate with a test account, then set Production intentionally. Use Cloudflare's Secret type for private credentials. Do not put secrets in a `NEXT_PUBLIC_`/`VITE_` variable, HTML, JavaScript, or static build output. Local Wrangler values belong in an ignored `.dev.vars`, never committed.
+| Name | Used by this project | Where / classification | Required when |
+|---|---|---|---|
+| `SUPABASE_URL` | `/api/session`, protected-page middleware, Tutor and payment Functions | Cloudflare Pages text variable (project URL) | **Required** for protected pages/login hand-off and backend features |
+| `SUPABASE_ANON_KEY` | `/api/session`, middleware profile checks, Tutor, payment auth | Cloudflare Pages text variable; publishable/anon key, not service-role | **Required** for protected pages and backend auth |
+| `SUPABASE_SERVICE_ROLE_KEY` | Paystack profile/history/payment-attempt/RPC access | Cloudflare **Secret**, high privilege, server only | Required for Paystack payment backend; not needed for public homepage or page session alone |
+| `PAYSTACK_SECRET_KEY` | Paystack initialize and verify API calls; legacy webhook-signature fallback | Cloudflare **Secret**, server only | Required to start/verify Paystack payment |
+| `PAYSTACK_PUBLIC_KEY` | Optional test/live mode consistency check | Public credential; Cloudflare text variable, not currently sent to browser | Optional; if set, prefix/mode must match secret |
+| `PAYSTACK_WEBHOOK_SECRET` | Timestamped `Paystack-Signature` webhook validation | Cloudflare **Secret**, webhook signing credential from the Paystack configuration | Required for the timestamped signature path; handler also supports the legacy header signed with `PAYSTACK_SECRET_KEY` |
+| `OPENAI_API_KEY` | OpenAI Responses API call inside Tutor Function | Cloudflare **Secret**, server only | Optional until you choose to configure the Tutor |
+| `OPENAI_MODEL` | Tutor model selection | Cloudflare text variable | Optional until you choose to configure the Tutor |
+| `ADMIN_PASS_KEY` | Existing `/api/admin-login` | Cloudflare **Secret** | Needed only for the existing admin pass-key feature |
 
-## 2. Verified project variable names
+The current browser Supabase client also has its Supabase project URL and publishable key embedded in `script/supabase.js`. A publishable/anon key is expected to be public; it is not the service-role key. The session/middleware/backend Functions also need `SUPABASE_URL` and `SUPABASE_ANON_KEY` as Cloudflare bindings. Do not place `SUPABASE_SERVICE_ROLE_KEY` in `script/supabase.js` or any browser code.
 
-| Variable | Needed for | Cloudflare type / note |
-|---|---|---|
-| `SUPABASE_URL` | Existing Supabase auth/profile access and payment Functions | Text; the existing Supabase project URL |
-| `SUPABASE_ANON_KEY` | Authenticated user validation; Tutor uses the student's access token | Text; use the existing project's publishable/anon key, never service-role |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-side payment attempt storage/profile lookup/RPC | **Secret**, highly privileged; Pages Functions only |
-| `PAYSTACK_SECRET_KEY` | Paystack initialize/verify API calls | **Secret**, server-side only |
-| `PAYSTACK_PUBLIC_KEY` | Optional mode cross-check in current redirect checkout | Text/public credential; must match secret key mode. Current redirect flow does not expose/use it in browser |
-| `PAYSTACK_WEBHOOK_SECRET` | Current timestamped `Paystack-Signature` verification | **Secret**; use webhook signing secret/config from Paystack API settings, not a guessed value |
-| `OPENAI_API_KEY` | Premium Tutor provider calls | **Secret**, server-only |
-| `OPENAI_MODEL` | Tutor model selector | Text; exact model ID allowed for your OpenAI API project |
-| `ADMIN_PASS_KEY` | Existing admin login Function | **Secret** |
+### Legacy provider variables (not for the current Premium flow)
 
-The exact Supabase names above are used in the current Functions. Tutor requests fail with a useful unavailable response if configuration is missing; the static application build does not require secrets. The Paystack service fails closed if Paystack/Supabase settings or payment-history storage are absent.
+`FLW_SECRET_KEY`, `FLW_SECRET_HASH`, `MONNIFY_API_KEY`, `MONNIFY_SECRET_KEY`, `MONNIFY_CONTRACT_CODE`, and `MONNIFY_BASE_URL` appear in preserved legacy provider Functions/docs. Current Premium UI does not call them. Do not configure them for Paystack. Do not delete them from Vercel until you confirm they are not shared with any other app/environment.
 
-## 3. Find Paystack Test Mode keys (do not share them)
+No Brevo API variable is read by the current Pages Functions: email delivery configuration is handled in Supabase/database setup, not by this Pages app environment.
 
-1. Sign in to the Paystack Dashboard for the correct business account.
-2. Use the dashboard's **Test Mode** toggle/switch before opening **Settings → API Keys & Webhooks** (labels can vary by dashboard revision).
-3. Confirm the page visibly says **Test Mode**. Copy that environment's **Public Key** and **Secret Key** directly into the matching Preview settings in Cloudflare. Test public keys start `pk_test_`; test secret keys start `sk_test_`.
-4. Never put the secret in frontend code, a repository, this chat, or a browser setting. The app's server checks the secret's prefix and rejects a mismatched public-key mode if one was entered.
-5. The `PAYSTACK_WEBHOOK_SECRET` must be obtained from the Paystack webhook/API configuration presented by the account. Do not assume it equals the API secret key. Configure the deployed webhook URL as `https://YOUR-PAGES-DOMAIN/api/payments/paystack/webhook`, using the actual Pages domain. Select events `charge.success` and `charge.failed` if the dashboard offers event selection.
-6. The webhook handler checks the raw body signature before parsing, rejects stale/invalid timestamped signatures, then performs Paystack's server-side transaction verification before any subscription RPC. Confirm the signature format and webhook signing secret against the current Paystack dashboard/docs before enabling the webhook. Requests that cannot be verified are rejected.
-7. Use Paystack's official test cards/instructions and safe test accounts only after the Supabase schema/RPC prerequisites in the deployment guide have been verified. Avoid real charges. Confirm success, decline, cancelled/abandoned checkout, duplicate callback and webhook retry behavior before production.
+## Step-by-step: copy variables safely from Vercel to Cloudflare
 
-Paystack commonly labels key pairs by mode: `pk_test_`/`sk_test_` are test; `pk_live_`/`sk_live_` are live. If prefixes and dashboard mode disagree, stop and do not configure them.
+1. Open Vercel Dashboard → your existing PrepPilot project → **Settings → Environment Variables**. Do not delete, rotate, or edit them yet.
+2. Identify values by **variable name** using the inventory above. Check each Vercel entry's environment scope (Production/Preview/Development) and record locally which environments have it. Never send the values to me or paste them into a source file.
+3. Open Cloudflare Dashboard → **Workers & Pages → `prep-pilot-app` → Settings → Variables and Secrets**.
+4. Start with Preview. Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as text values. These should identify the same Supabase project currently hardcoded in `script/supabase.js`; do not use service_role as the anon key.
+5. Add `SUPABASE_SERVICE_ROLE_KEY` as a Secret only if payment backend operations are being tested, and only after confirming it is the correct Supabase service-role secret. It must stay server-side.
+6. Add `ADMIN_PASS_KEY` as a Secret if you use the existing admin-login endpoint. No admin key is required for student login itself.
+7. Do not add OpenAI values yet if you are not ready. The app is prepared for later `OPENAI_API_KEY` (Secret) and `OPENAI_MODEL` (text); missing values should leave Tutor unavailable without breaking other site features.
+8. Add Paystack Test Mode settings only for payment testing: `PAYSTACK_SECRET_KEY` as Secret, optional `PAYSTACK_PUBLIC_KEY` as text, and `PAYSTACK_WEBHOOK_SECRET` as Secret when using Paystack's timestamped webhook signature. Keep matching Test Mode values in Preview only. No keys are included in this project archive.
+9. Save and trigger a new Pages deployment so Functions get the bindings. Test login, return-to-page, log out, direct protected page redirect, and public homepage. A proper deployment must be HTTPS for the `Secure` session cookie.
+10. After you confirm the intended Cloudflare environment works, decide separately whether Vercel is still used. Only then may you remove old values from Vercel yourself. Do not delete the Vercel project or its variables as part of this work.
 
-## 4. OpenAI Tutor variables
+Values that were not present in the Vercel dashboard cannot be inferred from the source. This workspace cannot tell you which variables are currently set there or copy them automatically. There may also be old provider variables in Vercel; retain until you confirm their use.
 
-Create/choose an OpenAI API key in the intended API project and add `OPENAI_API_KEY` as a Cloudflare Secret and `OPENAI_MODEL` as text. Do not use a ChatGPT login password or share the API key. Configure Preview first and use only an approved model ID. The key must remain in Pages Functions; the browser calls the PrepPilot Tutor endpoint, not OpenAI directly. No OpenAI key is currently configured or tested here.
+## Locate Paystack Test Mode keys
 
-## 5. Database gate before enabling payment
+1. Sign in to the correct Paystack Dashboard.
+2. Switch the dashboard explicitly to **Test Mode** before opening **Settings → API Keys & Webhooks** (names can shift slightly with dashboard revisions).
+3. Confirm the dashboard labels the environment Test Mode. Copy its Test Public Key (prefix normally `pk_test_`) and Test Secret Key (prefix normally `sk_test_`) directly into Cloudflare Preview settings.
+4. Put the secret in Cloudflare's Secret field, not in GitHub, HTML/JS, screenshots, browser developer tools or chat. The current redirect checkout does not expose or need the public key in browser code.
+5. For the webhook, use the signing secret/credential shown by the current Paystack dashboard/API configuration; do not assume it is identical to the API secret. Set the webhook URL to `https://YOUR-PAGES-DOMAIN/api/payments/paystack/webhook`, and subscribe to `charge.success` and `charge.failed` if offered. Confirm the exact current Paystack signature format and signing-key setting before activating it.
+6. Check that Test credentials do not have live prefixes. Stop if dashboard mode and key prefixes disagree. Test only with Paystack's official test instructions/accounts after the Supabase schema/RPC gate in `CLOUDFLARE-DEPLOYMENT.md` is cleared.
 
-The additive migration is `database/2026_paystack_payment_attempts.sql`. Review it against your real Supabase schema before applying. This workspace does not contain the deployed `apply_payment` function definition and did not connect to the production database. An administrator must verify that RPC's exact signature, reference idempotency, supported plans, expiry handling, and behavior for repeated calls before enabling Paystack activation. Apply and validate the migration in a safe Supabase project first. The migration does not modify or delete old payment records/tables or the RPC.
+## Later OpenAI setup (when you are ready)
 
-## 6. Later switch to Live Mode (only after Paystack grants approval)
+Set `OPENAI_API_KEY` as Cloudflare Secret and `OPENAI_MODEL` as text in Preview first. Keep the key in your possession and enter it directly into Cloudflare. The Tutor calls OpenAI only from `functions/api/tutor.js`; it is not required for the site build or other app features.
 
-Do not do this now. After the account is formally enabled for Live Mode and the site owner approves:
+## Later Test-to-Live Paystack change
 
-1. Complete and document Test Mode end-to-end tests first, including webhook verification and duplicate/idempotency checks.
-2. In Paystack Dashboard, explicitly switch to **Live Mode**, then retrieve the Live pair. Confirm `pk_live_` and `sk_live_` prefixes. Do not copy Test credentials into Production.
-3. In Cloudflare Production variables, replace `PAYSTACK_SECRET_KEY` with the Live secret and, if configured, `PAYSTACK_PUBLIC_KEY` with the Live public key. Replace `PAYSTACK_WEBHOOK_SECRET` with the Live webhook signing secret configured for the Production webhook endpoint. Keep Preview on Test keys.
-4. Save as Cloudflare Secrets and redeploy. Do not print keys into build logs. Verify production bindings' environment/mode using a controlled owner check; do not run a real charge as a smoke test.
-5. Keep rotation/revocation access available. If keys are exposed, revoke/rotate in Paystack and update Cloudflare immediately. Never switch mode just by changing the key prefix manually.
+Do not switch now. After Paystack formally grants Live Mode and you approve the release, complete safe Test Mode checks first, then switch to Live Mode in Paystack, retrieve the new Live key pair, and replace the corresponding Production Cloudflare variables with `pk_live_` / `sk_live_` values and that environment's webhook signing secret. Keep Preview on Test credentials. Save as Cloudflare Secret where applicable and redeploy. Never manually alter a key or test with real charges as a smoke test.
+
+## Database prerequisite
+
+The new `paystack_payment_attempts` migration is additive and unapplied. Verify the existing `apply_payment` RPC, amount/plan parameter names, idempotency, and two-month expiration in a safe Supabase project before enabling activation. Existing tables/records have not been changed.

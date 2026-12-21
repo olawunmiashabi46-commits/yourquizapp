@@ -4,6 +4,8 @@ import { createHmac, webcrypto } from 'node:crypto';
 import { onRequestPost as initialize } from '../functions/api/payments/paystack/initialize.js';
 import { onRequestPost as verify } from '../functions/api/payments/paystack/verify.js';
 import { onRequestPost as webhook } from '../functions/api/payments/paystack/webhook.js';
+import { onRequestPost as createPageSession, onRequestDelete as clearPageSession } from '../functions/api/session.js';
+import { onRequest as pageMiddleware } from '../functions/_middleware.js';
 import { verifyPaystackWebhookSignature } from '../functions/_lib/paystack.js';
 
 globalThis.crypto ??= webcrypto;
@@ -115,6 +117,44 @@ test('webhook signature validates exact raw body, signing timestamp and key', as
   assert.equal(await verifyPaystackWebhookSignature(raw, headers, env, now), true);
   assert.equal(await verifyPaystackWebhookSignature(new TextEncoder().encode('{}'), headers, env, now), false);
   assert.equal(await verifyPaystackWebhookSignature(raw, headers, env, now + 301), false);
+});
+
+test('Pages middleware redirects unauthenticated direct protected-page requests to login with the return path', async () => {
+  const request = new Request('https://preppilot.test/novel.html?chapter=2');
+  const response = await pageMiddleware({ request, env, next: async () => new Response('page') });
+  assert.equal(response.status, 302);
+  const location = new URL(response.headers.get('Location'));
+  assert.equal(location.pathname, '/login.html');
+  assert.equal(location.searchParams.get('next'), '/novel.html?chapter=2');
+  const cleanRequest = new Request('https://preppilot.test/novel?chapter=2');
+  const cleanResponse = await pageMiddleware({ request: cleanRequest, env, next: async () => new Response('page') });
+  assert.equal(cleanResponse.status, 302);
+  assert.equal(new URL(cleanResponse.headers.get('Location')).searchParams.get('next'), '/novel?chapter=2');
+});
+
+test('Pages middleware checks Supabase user and expected student profile before serving protected pages', async t => {
+  const previous = globalThis.fetch;
+  globalThis.fetch = async input => String(input).includes('/auth/v1/user') ? Response.json(user) : Response.json([{ id: profile.id }]);
+  t.after(() => { globalThis.fetch = previous; });
+  const request = new Request('https://preppilot.test/novel.html', { headers: { Cookie: 'pp_page_session=session-token' } });
+  let proceeded = false;
+  const response = await pageMiddleware({ request, env, next: async () => { proceeded = true; return new Response('protected page'); } });
+  assert.equal(response.status, 200);
+  assert.equal(proceeded, true);
+});
+
+test('Page session endpoint validates bearer session and issues a short-lived HttpOnly cookie; DELETE clears it', async t => {
+  const previous = globalThis.fetch;
+  globalThis.fetch = async () => Response.json(user);
+  t.after(() => { globalThis.fetch = previous; });
+  const request = new Request('https://preppilot.test/api/session', { method: 'POST', headers: { Authorization: 'Bearer valid-session-token' } });
+  const response = await createPageSession({ request, env });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('Set-Cookie'), /HttpOnly/);
+  assert.match(response.headers.get('Set-Cookie'), /Secure/);
+  assert.match(response.headers.get('Set-Cookie'), /Max-Age=180/);
+  const cleared = await clearPageSession();
+  assert.match(cleared.headers.get('Set-Cookie'), /Max-Age=0/);
 });
 
 test('webhook rejects unsigned requests before processing event data', async t => {
