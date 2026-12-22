@@ -145,7 +145,7 @@
           h('textarea', { id: 'pp-assistant-input', ref: inputRef, value: draft, onChange: (event) => setDraft(event.target.value), onKeyDown: keyDown, placeholder: visiblePremium ? 'Ask a subject question…' : 'Ask how to use PrepPilot…', maxLength: 4000, rows: 1, autoComplete: 'off', disabled: busy }),
           h('button', { type: 'submit', 'aria-label': 'Send question', disabled: busy || !draft.trim() }, busy ? '…' : '↑')
         ),
-        h('p', { className: 'pp-assistant-footnote' }, visiblePremium ? 'Academic messages and recent context are sent to our AI provider · avoid sharing private information' : 'Website-navigation guidance is answered locally · academic tutoring requires active Premium')
+        h('p', { className: 'pp-assistant-footnote' }, visiblePremium ? 'Gemini Free tier may use prompts to improve Google products · avoid names, contact details, and sensitive information' : 'Website-navigation guidance is answered locally · academic tutoring requires active Premium')
       ),
       !fullPage && h('a', { className: 'pp-assistant-launcher', href: 'tutor.html', 'aria-label': assistantName }, h('span', { 'aria-hidden': 'true' }, '✦'), h('span', { className: 'pp-assistant-launcher-label' }, assistantName))
     );

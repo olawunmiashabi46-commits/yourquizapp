@@ -1,5 +1,7 @@
-PrepPilot update PP-CF-20261215.4
+PrepPilot Gemini Free Tier update PP-CF-20261215.5
 
-Extract/overlay these files into the ROOT of your existing local clone of olawunmiashabi46-commits/yourquizapp. Do not create a new repository or project. Do not upload this ZIP itself as a nested folder.
+Overlay the archive files into the ROOT of your existing local clone of olawunmiashabi46-commits/yourquizapp. Do not make a repository or Cloudflare project. This update retains Premium-only academic AI access, existing Supabase verification, Paystack, and the dedicated tutor UI.
 
-The archive intentionally excludes dist/, credentials, .env, .dev.vars, node_modules, and .wrangler. Keep functions/ at repository root. After overlay, run npm run check, npm test, npm run build, then commit and push to the existing main branch so the existing Cloudflare Pages integration deploys it. Confirm /version.json reports PP-CF-20261215.4.
+No API keys are included. Configure AI_PROVIDER=gemini and GEMINI_MODEL=gemini-3.5-flash-lite as Cloudflare Production text variables, and GEMINI_API_KEY as a Cloudflare Production Secret using a project that AI Studio labels Free Tier. Do not link billing or buy credits. Google may require project verification.
+
+Run npm run check, npm test, npm run build. Commit/push to the existing main branch. Confirm the existing Cloudflare Pages project deploys, then check /version.json for PP-CF-20261215.5. Test with a signed-in active Premium student. The tests mock Google; they do not prove a real free-tier project/key/quota.

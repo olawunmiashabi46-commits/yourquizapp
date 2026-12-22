@@ -12,8 +12,9 @@ This guide is for the existing Cloudflare Pages project `prep-pilot-app` and exi
 | `PAYSTACK_SECRET_KEY` | Paystack initialize and verify API calls; legacy webhook-signature fallback | Cloudflare **Secret**, server only | Required to start/verify Paystack payment |
 | `PAYSTACK_PUBLIC_KEY` | Optional test/live mode consistency check | Public credential; Cloudflare text variable, not currently sent to browser | Optional; if set, prefix/mode must match secret |
 | `PAYSTACK_WEBHOOK_SECRET` | Timestamped `Paystack-Signature` webhook validation | Cloudflare **Secret**, webhook signing credential from the Paystack configuration | Required for the timestamped signature path; handler also supports the legacy header signed with `PAYSTACK_SECRET_KEY` |
-| `OPENAI_API_KEY` | OpenAI Responses API call inside Tutor Function | Cloudflare **Secret**, server only | Optional until you choose to configure the Tutor |
-| `OPENAI_MODEL` | Tutor model selection | Cloudflare text variable | Optional until you choose to configure the Tutor |
+| `AI_PROVIDER` | Selects the server-side AI adapter (`gemini`) | Cloudflare text variable | Set to `gemini` for Premium AI Tutor |
+| `GEMINI_API_KEY` | Gemini `generateContent` call inside Tutor Function | Cloudflare **Secret**, server only | Required for AI Tutor; use an AI Studio project still on Free Tier |
+| `GEMINI_MODEL` | Gemini model selection; default `gemini-3.5-flash-lite` | Cloudflare text variable | Set to a model currently enabled on the Free Tier project |
 | `ADMIN_PASS_KEY` | Existing `/api/admin-login` | Cloudflare **Secret** | Needed only for the existing admin pass-key feature |
 
 The current browser Supabase client also has its Supabase project URL and publishable key embedded in `script/supabase.js`. A publishable/anon key is expected to be public; it is not the service-role key. The session/middleware/backend Functions also need `SUPABASE_URL` and `SUPABASE_ANON_KEY` as Cloudflare bindings. Do not place `SUPABASE_SERVICE_ROLE_KEY` in `script/supabase.js` or any browser code.
@@ -32,7 +33,7 @@ No Brevo API variable is read by the current Pages Functions: email delivery con
 4. Start with Preview. Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as text values. These should identify the same Supabase project currently hardcoded in `script/supabase.js`; do not use service_role as the anon key.
 5. Add `SUPABASE_SERVICE_ROLE_KEY` as a Secret only if payment backend operations are being tested, and only after confirming it is the correct Supabase service-role secret. It must stay server-side.
 6. Add `ADMIN_PASS_KEY` as a Secret if you use the existing admin-login endpoint. No admin key is required for student login itself.
-7. Do not add OpenAI values yet if you are not ready. The app is prepared for later `OPENAI_API_KEY` (Secret) and `OPENAI_MODEL` (text); missing values should leave Tutor unavailable without breaking other site features.
+7. For Premium AI Tutor, configure `AI_PROVIDER=gemini`, `GEMINI_MODEL=gemini-3.5-flash-lite`, and `GEMINI_API_KEY` (Secret) only after confirming the AI Studio project is on the Free Tier. No OpenAI provider is called or used as fallback. The Tutor reports a clear setup error if the Gemini key/model is missing.
 8. Add Paystack Test Mode settings only for payment testing: `PAYSTACK_SECRET_KEY` as Secret, optional `PAYSTACK_PUBLIC_KEY` as text, and `PAYSTACK_WEBHOOK_SECRET` as Secret when using Paystack's timestamped webhook signature. Keep matching Test Mode values in Preview only. No keys are included in this project archive.
 9. Save and trigger a new Pages deployment so Functions get the bindings. Test login, return-to-page, log out, direct protected page redirect, and public homepage. A proper deployment must be HTTPS for the `Secure` session cookie.
 10. After you confirm the intended Cloudflare environment works, decide separately whether Vercel is still used. Only then may you remove old values from Vercel yourself. Do not delete the Vercel project or its variables as part of this work.
@@ -48,9 +49,9 @@ Values that were not present in the Vercel dashboard cannot be inferred from the
 5. For the webhook, use the signing secret/credential shown by the current Paystack dashboard/API configuration; do not assume it is identical to the API secret. Set the webhook URL to `https://YOUR-PAGES-DOMAIN/api/payments/paystack/webhook`, and subscribe to `charge.success` and `charge.failed` if offered. Confirm the exact current Paystack signature format and signing-key setting before activating it.
 6. Check that Test credentials do not have live prefixes. Stop if dashboard mode and key prefixes disagree. Test only with Paystack's official test instructions/accounts after the Supabase schema/RPC gate in `CLOUDFLARE-DEPLOYMENT.md` is cleared.
 
-## Later OpenAI setup (when you are ready)
+## Gemini Free Tier setup
 
-Set `OPENAI_API_KEY` as Cloudflare Secret and `OPENAI_MODEL` as text in Preview first. Keep the key in your possession and enter it directly into Cloudflare. The Tutor calls OpenAI only from `functions/api/tutor.js`; it is not required for the site build or other app features.
+Follow `AI-TUTOR-SETUP.md`. Add `AI_PROVIDER=gemini` and `GEMINI_MODEL=gemini-3.5-flash-lite` as text, and `GEMINI_API_KEY` as a Cloudflare Secret. Confirm the AI Studio project remains on the Free Tier and do not link billing or purchase credits. Google's Free Tier may use submitted prompts to improve its products; the Tutor interface and Privacy notice disclose this and advise students not to submit sensitive personal data.
 
 ## Later Test-to-Live Paystack change
 

@@ -1,3 +1,5 @@
+import { AiProviderError, generateTutorReply } from '../_lib/ai-provider.js';
+
 const SYSTEM_INSTRUCTIONS = `You are PrepPilot Tutor, a patient, accurate study tutor for Nigerian secondary-school learners preparing for UTME/JAMB. Answer academic questions across Mathematics, Use of English, Biology, Chemistry, Physics, Economics, Government, Literature, Commerce, Accounting and related subjects.
 
 Teaching requirements:
@@ -12,7 +14,7 @@ Teaching requirements:
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
-function errorJson(message, status) { return json({ error: message }, status); }
+function errorJson(message, status, code) { return json({ error: message, ...(code ? { code } : {}) }, status); }
 
 async function authenticate(request, env) {
   const token = (request.headers.get('Authorization') || '').match(/^Bearer\s+(.+)$/i)?.[1];
@@ -57,67 +59,37 @@ export async function onRequestPost({ request, env }) {
   try {
     authenticated = await authenticate(request, env);
   } catch (error) {
-    if (error.message === 'SUPABASE_AUTH_CONFIG_MISSING') return errorJson('Tutor sign-in verification is not configured on the server.', 503);
+    if (error.message === 'SUPABASE_AUTH_CONFIG_MISSING') return errorJson('Tutor sign-in verification is not configured on the server.', 503, 'SUPABASE_CONFIG_MISSING');
     console.error('Tutor auth verification failed.');
-    return errorJson('We could not verify your session. Please try again.', 502);
+    return errorJson('We could not verify your session. Please try again.', 502, 'SUPABASE_AUTH_UNAVAILABLE');
   }
-  if (!authenticated) return errorJson('Sign in to your PrepPilot student account to use the AI tutor.', 401);
+  if (!authenticated) return errorJson('Sign in to your PrepPilot student account to use the AI tutor.', 401, 'AUTH_REQUIRED');
   const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
   let premium;
   try { premium = await hasActivePremium(authenticated, token, env); }
   catch (error) {
-    if (error.message === 'PREMIUM_STATUS_UNAVAILABLE') return errorJson('We could not verify your Premium subscription. Please try again shortly.', 503);
+    if (error.message === 'PREMIUM_STATUS_UNAVAILABLE') return errorJson('We could not verify your Premium subscription. Please try again shortly.', 503, 'PREMIUM_CHECK_UNAVAILABLE');
     console.error('Tutor subscription verification failed.');
-    return errorJson('We could not verify your subscription right now.', 502);
+    return errorJson('We could not verify your subscription right now.', 502, 'PREMIUM_CHECK_FAILED');
   }
+  // Keep the existing active-Premium-only academic tutoring policy. This server
+  // check remains authoritative; localStorage is never used for access control.
   if (!premium) return json({ error: 'Full academic tutoring is for active Premium subscribers. Upgrade to continue.', code: 'PREMIUM_REQUIRED', upgradeUrl: '/upgrade.html' }, 403);
-  if (!env.OPENAI_API_KEY || !env.OPENAI_MODEL) {
-    return errorJson('The AI tutor is not connected yet. The site owner must configure OPENAI_API_KEY and OPENAI_MODEL in the server environment.', 503);
-  }
 
   const body = await request.json().catch(() => null);
   const messages = cleanMessages(body?.messages);
-  if (!messages) return errorJson('Send a question and up to 13 recent conversation messages. Each message must be under 4,000 characters.', 400);
+  if (!messages) return errorJson('Send a question and up to 13 recent conversation messages. Each message must be under 4,000 characters.', 400, 'INVALID_MESSAGES');
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 35000);
   try {
-    const response = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: env.OPENAI_MODEL,
-        instructions: SYSTEM_INSTRUCTIONS,
-        input: messages.map(({ role, content }) => ({ role, content })),
-        max_output_tokens: 1400,
-        store: false
-      })
-    });
-    const result = await response.json().catch(() => null);
-    if (!response.ok) {
-      const providerCode = String(result?.error?.code || result?.error?.type || '');
-      const requestId = response.headers.get('x-request-id') || '';
-      console.error('Tutor provider response', JSON.stringify({ status: response.status, code: providerCode.slice(0, 80), requestId: requestId.slice(0, 100) }));
-      if (response.status === 429 && /insufficient_quota|billing|quota/i.test(providerCode + ' ' + String(result?.error?.message || ''))) {
-        return json({ error: 'The AI provider account has reached its usage quota. The site owner must review provider billing/limits before tutoring can resume.', code: 'AI_QUOTA_EXCEEDED' }, 503);
-      }
-      if (response.status === 429) return json({ error: 'The AI provider is temporarily rate-limiting requests. Wait briefly and retry.', code: 'AI_RATE_LIMITED' }, 429);
-      if (response.status === 401 || response.status === 403) return errorJson('The AI provider rejected its server credentials or model access. The site owner needs to review the server configuration.', 502);
-      return errorJson('The tutor could not complete that answer just now. Please try again.', 502);
-    }
-    const reply = (result?.output || [])
-      .filter((item) => item.type === 'message' && item.role === 'assistant')
-      .flatMap((item) => item.content || [])
-      .filter((item) => item.type === 'output_text' && typeof item.text === 'string')
-      .map((item) => item.text)
-      .join('\n\n').trim();
-    if (!reply) return errorJson('The tutor returned an empty response. Please rephrase your question and try again.', 502);
-    return json({ reply, model: env.OPENAI_MODEL });
+    const result = await generateTutorReply({ env, systemInstructions: SYSTEM_INSTRUCTIONS, messages, signal: controller.signal });
+    return json(result);
   } catch (error) {
-    if (error.name === 'AbortError') return errorJson('The tutor took too long to respond. Please try again.', 504);
-    console.error('Tutor request failed:', error.message);
-    return errorJson('The tutor is temporarily unavailable. Check your connection and try again.', 502);
+    if (error instanceof AiProviderError) return errorJson(error.message, error.status, error.code);
+    if (error.name === 'AbortError') return errorJson('Gemini took too long to respond. Please try again.', 504, 'AI_TIMEOUT');
+    console.error('Gemini Tutor request failed:', error.message);
+    return errorJson('Gemini is temporarily unavailable. Check your connection and try again.', 502, 'AI_PROVIDER_UNAVAILABLE');
   } finally {
     clearTimeout(timer);
   }

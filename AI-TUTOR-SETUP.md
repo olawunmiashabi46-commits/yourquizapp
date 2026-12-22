@@ -1,34 +1,41 @@
-# PrepPilot AI Tutor — backend setup and test notes
+# PrepPilot AI Tutor — Gemini Free Tier configuration
 
-## Architecture
+## Provider research (checked 15 December 2026)
 
-- The assistant UI is a React 18 component mounted by the existing static pages (`script/web-assistant.js`). React and ReactDOM UMD assets are bundled under `vendor/react/`; no second app or bundler was introduced.
-- Academic turns POST the recent conversation to the same-origin `/api/tutor` Pages Function.
-- `functions/api/tutor.js` verifies the Supabase access token, queries the signed-in user's `students` row (`auth_id`, `plan`, `plan_expires_at`) and rejects non-active Premium accounts before contacting OpenAI Responses API. It limits turns to 14 messages and 4,000 characters per message, sends `store: false`, and never returns the provider secret to the browser.
-- Only the client-side conversation in the current page is retained for follow-ups. Group Chat is separate, and the floating tutor is intentionally omitted from group-chat and timed-CBT pages.
-- Basic “where is this feature?” questions may be answered locally; academic questions are sent to the AI endpoint.
+- **Selected model:** `gemini-3.5-flash-lite` (`gemini-3.5-flash-lite` stable model ID). Google's current model page lists text input/text output support and its Free Tier input and output prices as free of charge. It is suitable for the existing text-only tutoring request/response flow. It supports the Gemini `generateContent` API used by the Cloudflare Function. See Google's [model page](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) and [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing).
+- **Limits:** Gemini limits vary by model and project. They are expressed as RPM, TPM, and RPD, and the active limits are shown in AI Studio for the specific project. The function handles 429/resource-exhausted responses; do not promise a fixed quota or uptime. See [Gemini rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+- **Payment details:** Google documents a Free Tier based on an active project; some projects require verification. Linking billing and adding payment details is required to move to Paid Tier, not to use an eligible Free Tier project. Do not link billing or buy credits for this setup. Confirm the project is labelled **Free** in AI Studio before using its key. See [Gemini billing tiers](https://ai.google.dev/gemini-api/docs/billing).
+- **Free-tier data terms:** Google says Free Tier prompts/responses may be used to improve Google products; paid-tier data is treated differently. This matters for student messages. PrepPilot warns students in the Tutor interface and Privacy notice not to send personal/sensitive information. See the model page above and Google's [Gemini terms](https://ai.google.dev/gemini-api/terms).
 
-## Required server-side variables
+## Architecture and access
 
-Configure these in the **Pages Function/server environment**, not in HTML, browser JavaScript, or Git:
+- Existing React Tutor UI and the dedicated `tutor.html` workspace are retained.
+- Academic requests continue to POST to same-origin `/api/tutor` on Cloudflare Pages.
+- The server validates the Supabase bearer session and checks the current student `plan` and `plan_expires_at` before contacting Gemini. **Academic AI remains Premium-only**; Free accounts keep the existing local PrepPilot navigation/help experience. The client-side stored plan is only for display, never access control.
+- `functions/_lib/ai-provider.js` is the provider adapter/config boundary; it currently has Gemini only. There is no OpenAI request path and no automatic paid-provider fallback. A future provider adapter can be selected via server-side `AI_PROVIDER` after it has been implemented and reviewed.
+- Gemini credentials are sent in the `x-goog-api-key` request header from the Pages Function. They are never placed in URLs or browser code. The backend does not log prompts or keys.
+- Input size, history count, request timeout and provider error handling remain bounded. Free-tier 429s are reported as rate/quota limits; auth, model configuration, safety, timeout and outage cases are distinguished.
 
-| Variable | Type | Purpose |
+## Cloudflare Production variables
+
+Set these in **Cloudflare Dashboard → Workers & Pages → `prep-pilot-app` → Settings → Variables and Secrets → Production**:
+
+| Variable | Type | Value |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | Secret | OpenAI API credential; create and store privately in the provider dashboard and hosting secret store. |
-| `OPENAI_MODEL` | Non-secret setting | Exact model ID enabled for that API project. |
-| `SUPABASE_URL` | Existing server setting | Used to validate the signed-in user token. |
-| `SUPABASE_ANON_KEY` | Existing server setting | Used only for Supabase Auth user verification. |
+| `AI_PROVIDER` | Text | `gemini` |
+| `GEMINI_MODEL` | Text | `gemini-3.5-flash-lite` |
+| `GEMINI_API_KEY` | **Secret** | API key generated for an AI Studio project that is still on the Free Tier |
 
-The code does not contain or assume a provider key/model. Until `OPENAI_API_KEY` and `OPENAI_MODEL` are supplied in the server environment and the Pages Function is running, the endpoint deliberately returns a clear 503 setup message. Do not paste keys into this chat or commit them.
+Keep existing `SUPABASE_URL` and `SUPABASE_ANON_KEY` server bindings for authentication and Premium verification. Never place `GEMINI_API_KEY` in `.env` committed to Git, browser scripts, localStorage, an HTML page, or a public config. For local testing, use ignored `.dev.vars` only; never include it in an archive or commit.
 
-## Premium enforcement
+Changing `AI_PROVIDER` to any provider without an implemented adapter fails closed with an explicit configuration error. It will not call OpenAI. Switching to another implemented provider in future should be a Cloudflare server-variable change plus deployment; no browser bundle or database migration is needed.
 
-The browser's saved plan is used only to label the interface. Every academic tutor request authenticates the bearer token, then checks the current `students` row by `auth_id` and evaluates the database `plan` and `plan_expires_at` values on the server. Missing/failed subscription lookup fails closed. A non-Premium or expired student receives `403 PREMIUM_REQUIRED` with the existing `/upgrade.html` destination. Local navigation guidance does not call the AI endpoint. The server's Supabase anon key is used with the student's own access token so database row-level security remains applicable.
+## Deploy and test
 
-## Privacy and limits
+1. Create/use an AI Studio project and key, verify that its billing tier is **Free**, and complete any project verification Google requires. Do not link billing, activate paid billing, or purchase credits.
+2. Add the three variables above in Cloudflare **Production**. Enter the API key directly in the Secret field; do not share it here.
+3. Deploy the existing PrepPilot GitHub repository to the existing Cloudflare Pages project. Check `/version.json` for the current build marker.
+4. Sign in with an active Premium student, open `/tutor`, send a short academic question, and verify the answer. Confirm an expired/free student is rejected by the backend and retains local feature-help behavior.
+5. If the response is rate/quota limited, inspect that project's exact model limits and usage in AI Studio and retry when quota resets. The code cannot increase Google's free quota. Check Cloudflare Function logs for the safe status/code diagnostic only.
 
-A student's academic message and recent conversation context are sent to OpenAI to generate an answer. The request asks the Responses API not to store the response (`store: false`), but users should still avoid sending passwords, contact details, or other sensitive information. The endpoint does not log message content. It applies input size limits but does not yet implement durable per-user rate limiting; add a hosting-side rate limit before broad public use.
-
-## Verification status
-
-Local frontend mount/interaction tests and backend request-shape/error-path tests can be run without a live API credential. A real academic response, model authorization, provider billing and end-to-end student test **cannot be verified until the server variables are configured**. Do not describe the live AI tutor as ready before that test succeeds.
+Local mocked tests check authentication/premium gating, Gemini request format, key non-disclosure, quota handling, and no OpenAI fallback. They do not prove the AI Studio project has an active key, the current Free Tier quota is available, or that a real model response succeeds.
