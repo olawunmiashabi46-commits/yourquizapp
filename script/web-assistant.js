@@ -5,6 +5,7 @@
   const mount = document.getElementById('pp-assistant-root');
   if (!mount || !window.React || !window.ReactDOM) return;
   const h = React.createElement;
+  const fullPage = document.body.classList.contains('pp-tutor-page');
 
   const storedStudent = (() => { try { return JSON.parse(localStorage.getItem('loggedInStudent') || 'null'); } catch (_) { return null; } })();
   const visiblePremium = Boolean(storedStudent?.plan === 'premium' && (!storedStudent.planExpiresAt || Date.parse(storedStudent.planExpiresAt) > Date.now()));
@@ -60,7 +61,7 @@
   }
 
   function Tutor() {
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = React.useState(fullPage);
     const [draft, setDraft] = React.useState('');
     const [messages, setMessages] = React.useState([{ role: 'assistant', content: welcome }]);
     const [busy, setBusy] = React.useState(false);
@@ -101,6 +102,8 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) {
           if (response.status === 404) throw new Error('The AI tutor service is not deployed on this preview yet. The secure server endpoint must be available before academic questions can be answered.');
+          if (result.code === 'AI_QUOTA_EXCEEDED') throw new Error(result.error || 'The AI provider account has reached its usage limit. The site owner must review provider billing or quota.');
+          if (result.code === 'AI_RATE_LIMITED') throw new Error(result.error || 'The AI provider is rate-limiting requests. Please wait briefly and retry.');
           if (response.status === 403 && result.code === 'PREMIUM_REQUIRED') {
             setMessages([...history, { role: 'assistant', content: result.error || 'Academic tutoring is a Premium feature.', label: 'Explore Premium', href: result.upgradeUrl || 'upgrade.html' }]);
             return;
@@ -125,7 +128,7 @@
           h('span', { className: 'pp-assistant-avatar', 'aria-hidden': 'true' }, '✦'),
           h('div', { className: 'pp-assistant-title' }, h('strong', null, assistantName), h('small', null, visiblePremium ? 'Your personal UTME learning companion' : 'Friendly help around PrepPilot')),
           h('button', { type: 'button', className: 'pp-assistant-new', onClick: newConversation, title: 'Start a new conversation', 'aria-label': 'Start a new conversation' }, '＋'),
-          h('button', { type: 'button', className: 'pp-assistant-close', onClick: () => setOpen(false), 'aria-label': 'Close tutor' }, '×')
+          fullPage ? h('a', { className: 'pp-assistant-back', href: 'dashboard.html', 'aria-label': 'Return to dashboard' }, 'Dashboard') : h('button', { type: 'button', className: 'pp-assistant-close', onClick: () => setOpen(false), 'aria-label': 'Close tutor' }, '×')
         ),
         h('div', { className: 'pp-assistant-subject-strip' }, 'Maths  ·  Sciences  ·  English  ·  Humanities  ·  UTME practice'),
         h('div', { className: 'pp-assistant-messages', ref: listRef, 'aria-live': 'polite' },
@@ -144,7 +147,7 @@
         ),
         h('p', { className: 'pp-assistant-footnote' }, visiblePremium ? 'Academic messages and recent context are sent to our AI provider · avoid sharing private information' : 'Website-navigation guidance is answered locally · academic tutoring requires active Premium')
       ),
-      h('button', { type: 'button', className: 'pp-assistant-launcher' + (open ? ' is-open' : ''), onClick: () => setOpen((value) => !value), 'aria-expanded': open, 'aria-label': open ? 'Close PrepPilot Tutor' : assistantName }, open ? '×' : h(React.Fragment, null, h('span', { 'aria-hidden': 'true' }, '✦'), h('span', { className: 'pp-assistant-launcher-label' }, assistantName)))
+      !fullPage && h('a', { className: 'pp-assistant-launcher', href: 'tutor.html', 'aria-label': assistantName }, h('span', { 'aria-hidden': 'true' }, '✦'), h('span', { className: 'pp-assistant-launcher-label' }, assistantName))
     );
   }
   ReactDOM.createRoot(mount).render(h(Tutor));

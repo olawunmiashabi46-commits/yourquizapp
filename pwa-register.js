@@ -1,4 +1,11 @@
 (() => {
+  // The previous Vercel hostname is kept alive during migration, but Cloudflare
+  // Pages is canonical for every page and auth callback. Preserve safe local paths.
+  if (location.hostname === 'yourquizapp.vercel.app') {
+    const canonical = new URL(location.pathname + location.search + location.hash, 'https://prep-pilot-app.pages.dev');
+    location.replace(canonical.href);
+    return;
+  }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', async () => {
       try {

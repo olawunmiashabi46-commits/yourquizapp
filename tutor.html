@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4358e8">
+  <title>AI Tutor | PrepPilot</title>
+  <link rel="stylesheet" href="style/preppilot.css">
+  <link rel="stylesheet" href="style/assistant.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/preppilot-192.png">
+  <script>document.documentElement.classList.add('pp-auth-checking')</script>
+  <style>html.pp-auth-checking body{visibility:hidden}html.pp-auth-checking{background:#e8eaff}html,body{margin:0;min-height:100%;}body.pp-tutor-page{visibility:visible}</style>
+</head>
+<body class="pp-tutor-page" data-require-account="student">
+  <div class="pp-tutor-shell">
+    <div class="pp-tutor-brand"><span class="pp-tutor-brandmark" aria-hidden="true">✦</span>PrepPilot <span aria-hidden="true">·</span> AI Tutor</div>
+    <main class="pp-tutor-main"><div id="pp-assistant-root"></div></main>
+  </div>
+  <script src="vendor/react/react.production.min.js"></script>
+  <script src="vendor/react/react-dom.production.min.js"></script>
+  <script type="module" src="script/web-assistant.js"></script>
+  <script src="pwa-register.js"></script>
+  <script type="module" src="script/require-auth.js"></script>
+</body>
+</html>

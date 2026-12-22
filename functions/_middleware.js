@@ -1,9 +1,9 @@
 const STUDENT_PAGES = new Set([
   '/dashboard.html','/progress.html','/result.html','/quiz.html','/join-quiz.html','/leaderboard.html',
   '/lessons.html','/learn.html','/championship.html','/chat.html','/chat-rooms.html','/novel.html',
-  '/select-subjects.html','/upgrade.html','/payment-result.html','/educators.html',
+  '/select-subjects.html','/tutor.html','/upgrade.html','/payment-result.html','/educators.html',
   '/dashboard','/progress','/result','/quiz','/join-quiz','/leaderboard','/lessons','/learn',
-  '/championship','/chat','/chat-rooms','/novel','/select-subjects','/upgrade','/payment-result','/educators'
+  '/championship','/chat','/chat-rooms','/novel','/select-subjects','/tutor','/upgrade','/payment-result','/educators'
 ]);
 const EDUCATOR_PAGES = new Set(['/educator-dashboard.html','/create-quiz.html','/educator-dashboard','/create-quiz']);
 function cookieValue(request, name) {

@@ -37,7 +37,9 @@
     "/payment-result",
     "/educators",
     "/educator-dashboard",
-    "/create-quiz"
+    "/create-quiz",
+    "/tutor.html",
+    "/tutor"
   ],
   "exclude": []
 }

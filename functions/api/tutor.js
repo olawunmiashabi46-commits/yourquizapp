@@ -96,8 +96,13 @@ export async function onRequestPost({ request, env }) {
     });
     const result = await response.json().catch(() => null);
     if (!response.ok) {
-      console.error('Tutor provider returned HTTP', response.status);
-      if (response.status === 429) return errorJson('The tutor is busy right now. Please wait a moment and try again.', 429);
+      const providerCode = String(result?.error?.code || result?.error?.type || '');
+      const requestId = response.headers.get('x-request-id') || '';
+      console.error('Tutor provider response', JSON.stringify({ status: response.status, code: providerCode.slice(0, 80), requestId: requestId.slice(0, 100) }));
+      if (response.status === 429 && /insufficient_quota|billing|quota/i.test(providerCode + ' ' + String(result?.error?.message || ''))) {
+        return json({ error: 'The AI provider account has reached its usage quota. The site owner must review provider billing/limits before tutoring can resume.', code: 'AI_QUOTA_EXCEEDED' }, 503);
+      }
+      if (response.status === 429) return json({ error: 'The AI provider is temporarily rate-limiting requests. Wait briefly and retry.', code: 'AI_RATE_LIMITED' }, 429);
       if (response.status === 401 || response.status === 403) return errorJson('The AI provider rejected its server credentials or model access. The site owner needs to review the server configuration.', 502);
       return errorJson('The tutor could not complete that answer just now. Please try again.', 502);
     }

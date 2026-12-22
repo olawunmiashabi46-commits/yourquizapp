@@ -9,7 +9,7 @@ const errorMessage = $('error-message');
 const resendConfirmationButton = $('resend-confirmation');
 const forgotPasswordLink = $('forgot-password-link');
 const loginParams = new URLSearchParams(window.location.search);
-const studentReturnPages = new Set(['dashboard.html','progress.html','result.html','quiz.html','join-quiz.html','leaderboard.html','lessons.html','learn.html','championship.html','chat.html','chat-rooms.html','novel.html','select-subjects.html','upgrade.html','payment-result.html','educators.html']);
+const studentReturnPages = new Set(['dashboard.html','progress.html','result.html','quiz.html','join-quiz.html','leaderboard.html','lessons.html','learn.html','championship.html','chat.html','chat-rooms.html','novel.html','select-subjects.html','tutor.html','upgrade.html','payment-result.html','educators.html']);
 function redirectAfterLogin(accountType) {
     const fallback = accountType === 'educator' ? 'educator-dashboard.html' : 'dashboard.html';
     const raw = loginParams.get('next');

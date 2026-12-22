@@ -1,0 +1,5 @@
+PrepPilot update PP-CF-20261215.4
+
+Extract/overlay these files into the ROOT of your existing local clone of olawunmiashabi46-commits/yourquizapp. Do not create a new repository or project. Do not upload this ZIP itself as a nested folder.
+
+The archive intentionally excludes dist/, credentials, .env, .dev.vars, node_modules, and .wrangler. Keep functions/ at repository root. After overlay, run npm run check, npm test, npm run build, then commit and push to the existing main branch so the existing Cloudflare Pages integration deploys it. Confirm /version.json reports PP-CF-20261215.4.
