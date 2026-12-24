@@ -1,28 +1,17 @@
-PrepPilot — focused dashboard spacing correction
+PrepPilot Cloudflare test-failure correction
 
-This package contains the existing project source with a focused fix for the screenshot's dashboard section spacing and overlapping floating controls. It does not include production secrets or change Cloudflare/Supabase/payment configuration. No deployment was made.
-
-Root cause:
-- The dashboard overview is a CSS Grid in style/dashboard.css. Its only 14px row gap separated the heading and statistic-card grid; the heading row had no extra lower inset. No overriding selector was found in later dashboard-loaded styles.
-- Dashboard Tutor/install controls were fixed to the viewport, so they covered content as the page scrolled. More bottom padding alone would not solve that.
-
-Modified files:
+Affected files:
 - style/dashboard.css
 - tests/responsive.test.js
-- PREPPILOT-DASHBOARD-SPACING-REPORT.md
+- CLOUDFLARE-FAILURE-ANALYSIS.md
 
-Apply using the existing GitHub Desktop workflow:
-1. Back up the current project. Open the existing PrepPilot repository in GitHub Desktop; do not create a replacement repository or branch.
-2. Copy/merge the package's changed files into the existing working tree. Review the diff. Keep all current configuration, secrets, environment variables and Cloudflare project settings untouched.
-3. Run from project root: npm run check && npm test && npm run build.
-4. Push to the existing branch only when you approve. Use the existing Cloudflare Pages project prep-pilot-app's Preview deployment to visually review before production promotion.
-5. Manual preview checklist: Desktop and tablet widths; phone portrait and landscape; heading-to-stats separation; cards/charts/recommended step; scroll to page bottom and confirm Install/Tutor controls are in normal flow and don't cover dashboard content; verify Dashboard → Full progress → Back and account-dependent buttons.
-6. Promote/deploy only through your existing authorized process after review. No automatic deployment is part of this package.
+The cause was a cleanup in commit eabc701 that removed the dashboard's normal-flow positioning rules for the AI Tutor/install controls. Those rules are required by the existing dashboard regression test. They are restored; the test was not bypassed, weakened, or deleted. One additional assertion was added inside the existing test to prevent recurrence.
 
-Verification already performed in this workspace:
-- npm run check passed.
-- npm test passed (27/27 including a regression assertion).
-- npm run build passed (60 JS files, 39 HTML pages, 119 assets staged).
-- Generated dist/style/dashboard.css was checked for the revised spacing and in-flow controls.
+GitHub Desktop:
+1. Open the current existing PrepPilot repository and main branch in GitHub Desktop.
+2. Back up the working tree and copy/merge the listed files. Review the diff; only dashboard control CSS and its test assertion should be affected.
+3. From project root run `npm run check && npm test && npm run build`.
+4. Commit/push to the existing repository and branch only after review. No Cloudflare deploy was triggered by this package.
+5. Confirm Cloudflare CI now reports all 27 tests passing and build success. Do not promote to production if any check fails.
 
-Honest limitation: no rendered browser/device screenshot or real Android/iPhone test was performed here. Read PREPPILOT-DASHBOARD-SPACING-REPORT.md before considering the visual issue fully certified.
+Local result after fix: check passed; tests 27/27; production build passed (60 JS files, 39 HTML pages, 120 staged assets). No production secrets/configuration changed.
