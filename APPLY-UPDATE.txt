@@ -1,10 +1,20 @@
-PrepPilot Tutor Workspace + Responsive Safety update
-Build: PP-CF-20261215.6
+PrepPilot UI/navigation update — review before applying
 
-1. Extract these files over the ROOT of your existing local clone of olawunmiashabi46-commits/yourquizapp. Do not create a repository, branch, Cloudflare project, or nested PrepPilot folder.
-2. Keep functions/ and the current Gemini provider files unchanged. This update only changes the tutor interface/history, global CSS safety applied at build time, tests, docs, and build marker. It does not deploy automatically.
-3. Run: npm run check ; npm test ; npm run build
-4. Review and commit the changed files to your existing main branch when ready. The existing Cloudflare Pages project should build with root directory, npm run build, output dist.
-5. After your own push/deployment, confirm /version.json shows PP-CF-20261215.6. Check /tutor on desktop and mobile: hamburger/sidebar drawer, New Chat, saved local history, response wrapping, and composer.
+This package contains a bounded source update, not a deployment. It preserves the existing Cloudflare Pages / Supabase / payment / Gemini integration files and does not include environment variables, keys, user data, node_modules, or generated dist output.
 
-History note: actual chats are stored in this browser's localStorage, scoped by signed-in student. No assistant-only/sample history records are created; history does not sync to another device or Supabase.
+Files changed:
+- functions/_middleware.js
+- style/dashboard.css
+- style/assistant.css
+- pwa-register.js
+- PREPPILOT-UI-NAV-AUDIT.md (scope and verification report)
+
+Apply:
+1. Back up the current project and inspect the listed changes in your existing PrepPilot repository/branch.
+2. Copy/merge the listed files into the existing project; do not replace project configuration or environment variables.
+3. From the project root run: npm run check && npm test && npm run build.
+4. Review the Cloudflare Pages preview/staging build first. Verify dashboard → Full progress → Back to dashboard, other protected links, expiry/re-auth, and temporary Supabase outage handling.
+5. Test at narrow phone/tablet/desktop sizes and install/open the PWA on target Android/iOS devices. Check login-card contrast and all floating controls while scrolling.
+6. Deploy only through your existing authorized release process after review. This update was not deployed.
+
+Important: the audit report clearly lists what was not browser/device tested; do not treat the passing Node/build checks as proof of device compatibility or live auth behavior.

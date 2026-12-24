@@ -191,3 +191,4 @@ test('webhook rejects unsigned requests before processing event data', async t =
   assert.equal(response.status, 503);
   assert.equal(called, false);
 });
+
