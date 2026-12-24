@@ -1,0 +1,165 @@
+/* Full-page AI Tutor workspace */
+body.pp-tutor-page {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #192344;
+  background: #f4f5fc;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body.pp-tutor-page > #pp-assistant-root {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.pp-tutor-app {
+  --tutor-border: #e4e7f2;
+  --tutor-ink: #192344;
+  --tutor-muted: #74809a;
+  display: grid;
+  grid-template-columns: 282px minmax(0, 1fr);
+  width: 100%;
+  height: 100dvh;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 90% 0%, #edf8f5 0, transparent 32%), #f4f5fc;
+}
+.pp-tutor-app:not(.is-sidebar-open) { grid-template-columns: 0 minmax(0, 1fr); }
+.pp-tutor-sidebar {
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 282px;
+  height: 100%;
+  padding: 22px 16px 14px;
+  overflow: hidden;
+  border-right: 1px solid var(--tutor-border);
+  background: linear-gradient(180deg, #fbfbff, #f1f4fc 70%, #edf8f5);
+  transition: width .22s ease, padding .22s ease, transform .22s ease, visibility .22s;
+}
+.pp-tutor-app:not(.is-sidebar-open) .pp-tutor-sidebar { width: 0; padding-inline: 0; border: 0; visibility: hidden; }
+.pp-tutor-side-brand { display: flex; align-items: center; gap: 11px; min-height: 46px; margin: 0 3px 24px; color: var(--tutor-ink); text-decoration: none; }
+.pp-tutor-brandmark { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; color: #fff; font-size: 23px; background: linear-gradient(135deg, #4055df, #7650d8 74%, #159f99); box-shadow: 0 8px 18px #4d54bf30; }
+.pp-tutor-side-brand strong, .pp-tutor-side-brand small { display: block; }
+.pp-tutor-side-brand strong { font-size: 15px; font-weight: 850; letter-spacing: -.2px; }
+.pp-tutor-side-brand small { margin-top: 2px; color: #687493; font-size: 11px; font-weight: 650; }
+.pp-tutor-new-chat { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 45px; padding: 0 13px; border: 1px solid #d9def2; border-radius: 13px; color: #414db4; background: linear-gradient(110deg, #f2f0ff, #eaf8f5); font: inherit; font-size: 13px; font-weight: 750; line-height: 1.25; cursor: pointer; }
+.pp-tutor-new-chat span { font-size: 20px; line-height: 1; }
+.pp-tutor-history-label { margin: 27px 5px 10px; color: #7b86a0; font-size: 9px; font-weight: 850; letter-spacing: 1.15px; }
+.pp-tutor-history { display: grid; gap: 5px; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 0 2px 12px; }
+.pp-tutor-history-item { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 49px; padding: 7px 9px; border: 1px solid transparent; border-radius: 11px; text-align: left; color: #44506f; background: transparent; cursor: pointer; }
+.pp-tutor-history-item:hover, .pp-tutor-history-item.is-active { border-color: #dfe2f5; background: rgba(255,255,255,.82); }
+.pp-tutor-history-icon { flex: 0 0 27px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 9px; color: #6154c7; background: #efedff; }
+.pp-tutor-history-copy { display: block; min-width: 0; flex: 1; }
+.pp-tutor-history-copy strong, .pp-tutor-history-copy small { display: block; max-width: 100%; overflow-wrap: anywhere; }
+.pp-tutor-history-copy strong { color: #303b5d; font-size: 11px; font-weight: 750; line-height: 1.35; }
+.pp-tutor-history-copy small { margin-top: 3px; color: #8993aa; font-size: 9px; }
+.pp-tutor-history-empty { margin: 0 5px; color: #7a859e; font-size: 11px; line-height: 1.55; }
+.pp-tutor-side-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #e2e6f0; }
+.pp-tutor-side-bottom p { margin: 0 4px 12px; color: #8791a8; font-size: 9px; line-height: 1.5; }
+.pp-tutor-dashboard-link { display: flex; align-items: center; gap: 9px; min-height: 42px; padding: 0 10px; border-radius: 11px; color: #36427a; background: rgba(255,255,255,.62); font-size: 12px; font-weight: 750; text-decoration: none; }
+.pp-tutor-dashboard-link span { font-size: 18px; }
+.pp-tutor-workspace { display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100%; overflow: hidden; }
+.pp-tutor-topbar { z-index: 2; display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px clamp(15px, 3vw, 34px); border-bottom: 1px solid #e4e7f1; background: rgba(255,255,255,.82); backdrop-filter: blur(14px); }
+.pp-tutor-menu-button { flex: 0 0 42px; width: 42px; height: 42px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; border: 1px solid #e1e4f0; border-radius: 12px; color: #39456d; background: #fff; cursor: pointer; }
+.pp-tutor-menu-button span { display: block; width: 17px; height: 2px; border-radius: 2px; background: currentColor; }
+.pp-tutor-top-title { min-width: 0; flex: 1; }
+.pp-tutor-top-title strong, .pp-tutor-top-title small { display: block; }
+.pp-tutor-top-title strong { color: #202b50; font-size: 15px; font-weight: 850; }
+.pp-tutor-top-title small { margin-top: 2px; color: #77829c; font-size: 10px; }
+.pp-tutor-top-new { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 39px; padding: 0 12px; border: 1px solid #e0e3f0; border-radius: 11px; color: #4c55b6; background: #fff; font-size: 11px; font-weight: 750; cursor: pointer; }
+.pp-tutor-top-new-icon { font-size: 19px; line-height: 1; }.pp-tutor-top-new-label { font-size: 11px; }
+.pp-tutor-subject-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 39px; padding: 7px clamp(16px, 3vw, 36px); border-bottom: 1px solid #e4e8f1; color: #5a67ac; background: linear-gradient(90deg, #f0f1ff, #ebf9f6); font-size: 10px; font-weight: 750; }
+.pp-tutor-premium-chip { flex: 0 0 auto; padding: 5px 9px; border-radius: 20px; color: #76500b; background: #fff0c6; font-size: 8px; letter-spacing: .5px; }
+.pp-tutor-app .pp-assistant-messages { flex: 1 1 auto; min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: clamp(18px, 4vw, 46px) clamp(16px, 7vw, 88px); display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+.pp-tutor-app .pp-assistant-message { width: fit-content; max-width: min(900px, 90%); min-width: 0; padding: 17px 20px; border: 1px solid #e4e7f1; border-radius: 18px; color: #26324f; background: #fff; box-shadow: 0 5px 18px rgba(44,53,106,.045); font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.pp-tutor-app .pp-assistant-message.is-guide { align-self: flex-start; border-bottom-left-radius: 5px; }
+.pp-tutor-app .pp-assistant-message.is-user { align-self: flex-end; max-width: min(760px, 82%); border: 0; border-bottom-right-radius: 5px; color: #fff; background: linear-gradient(120deg, #4f5fda, #7651d1); }
+.pp-tutor-app .pp-assistant-message p { margin: 0 0 9px; }
+.pp-tutor-app .pp-assistant-message p:last-child { margin-bottom: 0; }
+.pp-tutor-app .pp-assistant-message h1, .pp-tutor-app .pp-assistant-message h2, .pp-tutor-app .pp-assistant-message h3 { margin: 12px 0 7px; color: #344594; font-size: 1.04em; line-height: 1.35; }
+.pp-tutor-app .pp-assistant-message strong { color: #3949ad; }
+.pp-tutor-app .pp-assistant-message.is-user strong { color: #fff; }
+.pp-tutor-app .pp-assistant-message ul, .pp-tutor-app .pp-assistant-message ol { margin: 6px 0 9px; padding-left: 22px; }
+.pp-tutor-app .pp-assistant-message li { margin: 4px 0; }
+.pp-tutor-app .pp-tutor-math-line, .pp-tutor-app .pp-tutor-code { display: block; max-width: 100%; margin: 8px 0; padding: 10px 12px; border: 1px solid #e0def5; border-radius: 10px; color: #302b7d; background: linear-gradient(100deg, #f0efff, #e8f6f4); font: 600 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pp-tutor-app .pp-tutor-table-scroll { width: 100%; max-width: 100%; margin: 12px 0; overflow-x: auto; border: 1px solid #e1e5f0; border-radius: 11px; background: #fff; }
+.pp-tutor-app .pp-tutor-table-scroll table { width: 100%; min-width: 0; border-collapse: collapse; table-layout: fixed; }
+.pp-tutor-app .pp-tutor-table-scroll th, .pp-tutor-app .pp-tutor-table-scroll td { min-width: 0; padding: 9px 11px; border: 1px solid #e5e8f1; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.pp-tutor-app .pp-tutor-table-scroll th { color: #344594; background: #f2f2ff; font-size: 11px; }
+.pp-tutor-app .pp-tutor-table-scroll td { font-size: 12px; }
+.pp-tutor-prompts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 clamp(16px, 7vw, 88px) 12px; }
+.pp-tutor-prompts button { max-width: 100%; padding: 9px 12px; border: 1px solid #dcdcf5; border-radius: 18px; color: #514bc0; background: #fff; font: 650 11px/1.35 system-ui; text-align: left; cursor: pointer; }
+.pp-tutor-prompts button:hover { background: #f2f0ff; }
+.pp-tutor-prompts button:disabled, .pp-tutor-top-new:disabled, .pp-tutor-new-chat:disabled, .pp-tutor-history-item:disabled { opacity: .55; cursor: default; }
+.pp-tutor-composer-wrap { z-index: 2; flex: 0 0 auto; min-width: 0; padding: 10px clamp(12px, 4vw, 48px) max(12px, env(safe-area-inset-bottom)); border-top: 1px solid #e4e7f1; background: rgba(255,255,255,.95); box-shadow: 0 -8px 25px rgba(38,48,101,.035); }
+.pp-tutor-composer-wrap .pp-assistant-error { max-width: 100%; margin: 0 auto 8px; padding: 9px 12px; border-radius: 10px; color: #873b3b; background: #fff2f1; font-size: 12px; line-height: 1.5; }
+.pp-tutor-composer-wrap .pp-assistant-form { display: flex; align-items: flex-end; gap: 10px; width: min(1100px, 100%); margin: 0 auto; padding: 0; border: 0; background: transparent; }
+.pp-tutor-composer-wrap .pp-assistant-form textarea { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 50px; max-height: 145px; resize: vertical; padding: 13px 15px; border: 1px solid #dfe3ef; border-radius: 15px; color: #192344; background: #fff; font: 14px/1.5 system-ui; outline: none; }
+.pp-tutor-composer-wrap .pp-assistant-form textarea:focus { border-color: #7666db; box-shadow: 0 0 0 3px #7666db20; }
+.pp-tutor-composer-wrap .pp-assistant-form button { flex: 0 0 48px; width: 48px; height: 48px; border: 0; border-radius: 14px; color: #fff; background: linear-gradient(130deg, #4055df, #7650d8); font-size: 22px; font-weight: 850; cursor: pointer; box-shadow: 0 6px 14px rgba(81,75,207,.22); }
+.pp-tutor-composer-wrap .pp-assistant-form button:disabled { opacity: .45; cursor: not-allowed; }
+.pp-tutor-composer-wrap .pp-assistant-footnote { width: min(1100px, 100%); margin: 8px auto 0; padding: 0; color: #78839c; background: transparent; font: 10px/1.45 system-ui; text-align: center; overflow-wrap: anywhere; }
+.pp-tutor-app .pp-assistant-typing { display: flex; align-items: center; gap: 6px; }
+.pp-tutor-app .pp-assistant-typing span { flex: 0 0 6px; width: 6px; height: 6px; border-radius: 50%; background: #7664dc; animation: tutor-bounce .9s infinite alternate; }
+.pp-tutor-app .pp-assistant-typing em { color: #78829a; font-size: 11px; font-style: normal; }
+.pp-tutor-scrim { display: none; }
+@media (max-width: 900px) and (min-width: 761px) {
+  .pp-tutor-app { grid-template-columns: 250px minmax(0, 1fr); }
+  .pp-tutor-sidebar { width: 250px; }
+  .pp-tutor-app:not(.is-sidebar-open) { grid-template-columns: 0 minmax(0, 1fr); }
+  .pp-tutor-app .pp-assistant-messages { padding-inline: clamp(16px, 4vw, 45px); }
+}
+@media (max-width: 760px) {
+  .pp-tutor-app, .pp-tutor-app:not(.is-sidebar-open) { display: block; position: relative; }
+  .pp-tutor-sidebar, .pp-tutor-app:not(.is-sidebar-open) .pp-tutor-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: min(310px, 88vw);
+    height: 100dvh;
+    padding: 18px 15px max(14px, env(safe-area-inset-bottom));
+    border-right: 1px solid #dfe3f0;
+    box-shadow: 16px 0 45px rgba(27,35,85,.16);
+    transform: translateX(-105%);
+    visibility: hidden;
+  }
+  .pp-tutor-app.is-sidebar-open .pp-tutor-sidebar { width: min(310px, 88vw); padding: 18px 15px max(14px, env(safe-area-inset-bottom)); transform: translateX(0); visibility: visible; }
+  .pp-tutor-scrim { position: fixed; inset: 0; z-index: 19; display: block; width: 100%; height: 100%; border: 0; background: rgba(21,28,63,.36); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+  .pp-tutor-app.is-sidebar-open .pp-tutor-scrim { opacity: 1; pointer-events: auto; }
+  .pp-tutor-workspace { width: 100%; height: 100dvh; }
+  .pp-tutor-topbar { min-height: 65px; gap: 10px; padding: 9px 12px; }
+  .pp-tutor-menu-button { width: 40px; height: 40px; flex-basis: 40px; }
+  .pp-tutor-top-title strong { font-size: 13px; }
+  .pp-tutor-top-title small { font-size: 9px; }
+  .pp-tutor-top-new { flex: 0 0 40px; width: 40px; min-height: 38px; padding: 0; font-size: 0; }
+  .pp-tutor-top-new-label { display: none; }
+  .pp-tutor-top-new .pp-tutor-top-new-icon { font-size: 19px; }
+  .pp-tutor-subject-strip { min-height: 36px; padding: 6px 12px; font-size: 9px; }
+  .pp-tutor-app .pp-assistant-messages { padding: 18px 12px 12px; gap: 12px; }
+  .pp-tutor-app .pp-assistant-message { max-width: 96%; padding: 13px 14px; font-size: 13px; line-height: 1.62; }
+  .pp-tutor-app .pp-assistant-message.is-user { max-width: 91%; }
+  .pp-tutor-prompts { gap: 7px; padding: 0 12px 10px; }
+  .pp-tutor-prompts button { font-size: 10px; }
+  .pp-tutor-composer-wrap { padding: 9px 10px max(10px, env(safe-area-inset-bottom)); }
+  .pp-tutor-composer-wrap .pp-assistant-form { gap: 7px; }
+  .pp-tutor-composer-wrap .pp-assistant-form textarea { min-height: 47px; max-height: 120px; padding: 11px 12px; border-radius: 13px; font-size: 16px; }
+  .pp-tutor-composer-wrap .pp-assistant-form button { flex-basis: 44px; width: 44px; height: 44px; border-radius: 13px; }
+  .pp-tutor-composer-wrap .pp-assistant-footnote { margin-top: 6px; font-size: 9px; }
+}
+@media (max-width: 380px) {
+  .pp-tutor-top-title small { display: none; }
+  .pp-tutor-app .pp-assistant-message { max-width: 99%; }
+  .pp-tutor-app .pp-assistant-message.is-user { max-width: 95%; }
+  .pp-tutor-app .pp-tutor-table-scroll th, .pp-tutor-app .pp-tutor-table-scroll td { padding: 7px 8px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-tutor-sidebar, .pp-tutor-scrim, .pp-tutor-app .pp-assistant-typing span { transition: none; animation: none; }
+}

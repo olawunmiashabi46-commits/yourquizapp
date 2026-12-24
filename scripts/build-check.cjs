@@ -38,7 +38,7 @@ try {
 try {
   const routes = JSON.parse(fs.readFileSync(path.join(root, '_routes.json'), 'utf8'));
   if (routes.version !== 1 || !routes.include?.includes('/api/*')) failures.push('_routes.json: API route include rule is missing');
-  for (const required of ['/dashboard.html','/novel.html','/upgrade.html','/educator-dashboard.html','/dashboard','/novel','/upgrade','/educator-dashboard']) {
+  for (const required of ['/dashboard.html','/novel.html','/tutor.html','/upgrade.html','/educator-dashboard.html','/dashboard','/novel','/tutor','/upgrade','/educator-dashboard']) {
     if (!routes.include?.includes(required)) failures.push(`_routes.json: protected page route missing ${required}`);
   }
   if (!fs.existsSync(path.join(root, 'functions', '_middleware.js'))) failures.push('Pages protected-page middleware is missing');
@@ -74,6 +74,11 @@ for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (/\.html$/i.test(entry.name)) {
       const buildId = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).build;
       let html = fs.readFileSync(source, 'utf8');
+      // Apply shared overflow/width safety to every page, including legacy pages
+      // that do not yet link the newest common design-system stylesheet.
+      if (!html.includes('style/responsive-safety.css')) {
+        html = html.replace(/<\/head>/i, `<link rel="stylesheet" href="style/responsive-safety.css">\n</head>`);
+      }
       // Query-version local JS/CSS URLs so the browser HTTP cache and older
       // service-worker cache keys cannot confuse assets from successive commits.
       html = html.replace(/((?:src|href)=["'])([^"']+\.(?:css|js))(?:\?[^"']*)?(["'])/gi, (whole, attr, ref, quote) => {
@@ -85,6 +90,10 @@ for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
       fs.copyFileSync(source, target);
     }
   }
+}
+for (const stagedHtml of walk(output).filter(file => file.endsWith('.html'))) {
+  const stagedText = fs.readFileSync(stagedHtml, 'utf8');
+  if (!stagedText.includes('style/responsive-safety.css?v=')) failures.push(`${path.relative(output, stagedHtml)}: global responsive-safety stylesheet was not injected`);
 }
 if (!fs.existsSync(path.join(output, 'index.html'))) failures.push('dist/index.html was not staged');
 if (!fs.existsSync(path.join(output, '_routes.json'))) failures.push('dist/_routes.json was not staged');

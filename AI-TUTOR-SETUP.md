@@ -9,7 +9,8 @@
 
 ## Architecture and access
 
-- Existing React Tutor UI and the dedicated `tutor.html` workspace are retained.
+- Existing React Tutor functionality is retained in the independent, full-page `tutor.html` workspace with a collapsible desktop sidebar and mobile slide-out drawer.
+- Real conversations are saved to the signed-in student's browser-local storage after a user question is sent. Only chats containing a real user message appear in history; a blank New Chat is not inserted as a fabricated history item. History is device/browser-local, not synced to Supabase.
 - Academic requests continue to POST to same-origin `/api/tutor` on Cloudflare Pages.
 - The server validates the Supabase bearer session and checks the current student `plan` and `plan_expires_at` before contacting Gemini. **Academic AI remains Premium-only**; Free accounts keep the existing local PrepPilot navigation/help experience. The client-side stored plan is only for display, never access control.
 - `functions/_lib/ai-provider.js` is the provider adapter/config boundary; it currently has Gemini only. There is no OpenAI request path and no automatic paid-provider fallback. A future provider adapter can be selected via server-side `AI_PROVIDER` after it has been implemented and reviewed.

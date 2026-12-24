@@ -1,0 +1,82 @@
+/* Site-wide content sizing and wrapping safety. This stylesheet is injected into
+   every built HTML page so older page-specific CSS gets the same baseline. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  max-width: 100%;
+}
+
+body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(main, header, footer, nav, section, article, aside, form, fieldset, figure,
+       .container, .page-body, .dashboard-container, .dashboard-content,
+       .dashboard-card, .stat-card, .momentum-card, .feature-card, .plan-card,
+       .question-box, .question-card, .subject-card, .progress-card, .result-card,
+       .premium-card, .auth-box, .register-box, .login-box, .table-wrap,
+       .table-responsive, .content-card) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(p, h1, h2, h3, h4, h5, h6, li, label, small, strong, span, a, button,
+       th, td, legend, summary, .stat-label, .dashboard-kicker) {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+:where(button, input, select, textarea) {
+  max-width: 100%;
+}
+
+:where(input, select, textarea) {
+  min-width: 0;
+}
+
+:where(img, video, iframe, canvas, object, embed) {
+  max-width: 100%;
+}
+
+img,
+video,
+canvas {
+  height: auto;
+}
+
+:where(svg) {
+  max-width: 100%;
+}
+
+:where(pre, code, kbd, samp) {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Keep wide data readable without allowing a table to widen the page itself. */
+:where(table) {
+  max-width: 100%;
+}
+:where(.table-wrap, .table-responsive, .pp-tutor-table-scroll) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+:where(th, td) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  :where(.row, .grid, [class*="-grid"], [class*="_grid"]) > * {
+    min-width: 0;
+  }
+}

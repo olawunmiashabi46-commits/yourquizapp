@@ -39,7 +39,7 @@ npm test
 npm run build
 ```
 
-`npm run build` validates the app, Pages routes and Functions, runs mocked integration tests, adds build-ID query versions to local CSS/JS references, and stages `_headers` plus deployable assets in `dist/`. Static content is set to revalidate; HTML and service-worker responses are no-store/no-cache. The service worker uses network-first while online and Cache Storage only as offline fallback. The prepared build marker is `PP-CF-20261215.5`. The `functions/` directory remains at repository root. For a local Pages preview, use Wrangler Pages with `dist/` and root `functions/`; use ignored `.dev.vars` only for local test values. The tests do not make real Supabase, Paystack, or Gemini calls.
+`npm run build` validates the app, Pages routes and Functions, runs mocked integration tests, injects the shared responsive-safety stylesheet into every built HTML page, adds build-ID query versions to local CSS/JS references, and stages `_headers` plus deployable assets in `dist/`. Static content is set to revalidate; HTML and service-worker responses are no-store/no-cache. The service worker uses network-first while online and Cache Storage only as offline fallback. The prepared build marker is `PP-CF-20261215.6`. The `functions/` directory remains at repository root. For a local Pages preview, use Wrangler Pages with `dist/` and root `functions/`; use ignored `.dev.vars` only for local test values. The tests do not make real Supabase, Paystack, or Gemini calls.
 
 ## Upload and deploy to the existing GitHub repository
 
@@ -48,7 +48,7 @@ npm run build
 3. Run the three commands above; commit and push to the existing repository's `main` branch using your own GitHub workflow.
 4. In Cloudflare Dashboard → Workers & Pages → `prep-pilot-app` → Settings → Builds & deployments, verify Git repository is the existing repo and production branch is `main`. Use root directory, Framework preset None, `npm run build`, output `dist`.
 5. Wait for the deployment triggered by the latest `main` commit. Compare Cloudflare's deployed commit SHA with GitHub `main` and review the build log.
-6. Check `/version.json` and the home page deployment marker against the latest commit; the expected prepared marker is `PP-CF-20261215.5`. Then test in an ordinary browser session without a hard refresh to confirm the new worker and build-versioned assets update normally. A local build ID alone is not deployment evidence.
+6. Check `/version.json` and the home page deployment marker against the latest commit; the expected prepared marker is `PP-CF-20261215.6`. Then test in an ordinary browser session without a hard refresh to confirm the new worker and build-versioned assets update normally. A local build ID alone is not deployment evidence.
 7. Set the required Supabase bindings in Cloudflare before testing login/page protection. Configure Gemini Free Tier variables as documented in `AI-TUTOR-SETUP.md` before testing Premium AI tutoring. Payment still has the separate database/RPC gate below.
 
 ## Supabase and Paystack database gate
