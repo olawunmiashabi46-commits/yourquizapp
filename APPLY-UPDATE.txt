@@ -1,17 +1,28 @@
-PrepPilot Cloudflare test-failure correction
+PrepPilot dashboard structural layout update — preview before production
 
-Affected files:
+Summary
+The dashboard now uses reusable semantic section shells (section → heading → content) and a shared responsive layout stylesheet. Existing blue/purple/teal gradients, rounded card treatment, stats, chart, links, action buttons and app integrations remain. Install/Tutor controls are in document flow after dashboard content so they do not sit over dashboard cards while scrolling.
+
+Changed files
+- dashboard.html
+- style/dashboard-layout.css (new)
 - style/dashboard.css
 - tests/responsive.test.js
-- CLOUDFLARE-FAILURE-ANALYSIS.md
+- PREPPILOT-DASHBOARD-STRUCTURE-REPORT.md
 
-The cause was a cleanup in commit eabc701 that removed the dashboard's normal-flow positioning rules for the AI Tutor/install controls. Those rules are required by the existing dashboard regression test. They are restored; the test was not bypassed, weakened, or deleted. One additional assertion was added inside the existing test to prevent recurrence.
+GitHub Desktop workflow
+1. Back up the existing PrepPilot project.
+2. In GitHub Desktop open the current PrepPilot repository and current branch. Do not create a new repository or replace project configuration.
+3. Copy/merge the changed files into the project. Review the complete diff, especially dashboard.html wrappers and the new stylesheet link.
+4. In the project root run: npm run check && npm test && npm run build.
+5. Commit/push only to the existing authorized branch when you approve.
+6. Use the existing Cloudflare Pages project `prep-pilot-app` Preview deployment for visual review. No new project, environment variable, production secret, or deployment configuration is required by this update.
+7. After manual review and approval, promote through your existing deployment process. This package has not been deployed.
 
-GitHub Desktop:
-1. Open the current existing PrepPilot repository and main branch in GitHub Desktop.
-2. Back up the working tree and copy/merge the listed files. Review the diff; only dashboard control CSS and its test assertion should be affected.
-3. From project root run `npm run check && npm test && npm run build`.
-4. Commit/push to the existing repository and branch only after review. No Cloudflare deploy was triggered by this package.
-5. Confirm Cloudflare CI now reports all 27 tests passing and build success. Do not promote to production if any check fails.
+Preview validation required before production
+- Desktop widths: verify each section has a clear separated heading band, breathing room, aligned card grids and no clipping.
+- Tablet width and phone portrait/landscape: verify heading/link wrapping, statistics, activity chart, recommendations, quick-access targets and no horizontal scroll.
+- Scroll the dashboard top-to-bottom: confirm Install PrepPilot and AI Tutor controls appear after dashboard content, never cover cards/charts, and remain usable.
+- Verify existing login, Dashboard → Full progress → Back, quiz, lesson, Premium/payment and Tutor routes/functionality as applicable.
 
-Local result after fix: check passed; tests 27/27; production build passed (60 JS files, 39 HTML pages, 120 staged assets). No production secrets/configuration changed.
+Automated checks passed in the workspace: `npm run check`; `npm test` (27/27); `npm run build` (60 JS, 39 HTML, 120 assets staged). No actual rendered browser screenshot or real-device test was possible here. See the report; complete the Preview checks before declaring visual QA finished.
