@@ -218,7 +218,7 @@ import { readTutorConversations, upsertTutorConversation } from './tutor-history
       return h('div', { className: `pp-tutor-app${sidebarOpen ? ' is-sidebar-open' : ''}`, onKeyDown: (event) => { if (event.key === 'Escape') setSidebarOpen(false); } },
         h('button', { type: 'button', className: 'pp-tutor-scrim', onClick: () => setSidebarOpen(false), 'aria-label': 'Close navigation', tabIndex: sidebarOpen ? 0 : -1 }),
         h('aside', { className: 'pp-tutor-sidebar', 'aria-label': 'Tutor navigation', 'aria-hidden': !sidebarOpen },
-          h('a', { className: 'pp-tutor-side-brand', href: 'tutor.html' }, h('span', { className: 'pp-tutor-brandmark', 'aria-hidden': 'true' }, '✦'), h('span', null, h('strong', null, 'PrepPilot'), h('small', null, 'AI Tutor'))),
+          h('a', { className: 'pp-tutor-side-brand', href: 'dashboard.html', 'aria-label': 'PrepPilot dashboard' }, h('span', { className: 'pp-tutor-brandmark', 'aria-hidden': 'true' }, h('img', { src: '/icons/preppilot.svg', alt: '', width: 32, height: 32 })), h('span', null, h('strong', null, 'PrepPilot'), h('small', null, 'AI Tutor'))),
           h('button', { type: 'button', className: 'pp-tutor-new-chat', onClick: newConversation, disabled: busy }, h('span', { 'aria-hidden': 'true' }, '＋'), 'New chat'),
           h('div', { className: 'pp-tutor-history-label' }, 'RECENT CONVERSATIONS'),
           sortedHistory.length ? h('nav', { className: 'pp-tutor-history', 'aria-label': 'Previous conversations' }, sortedHistory.map((chat) => h('button', { type: 'button', key: chat.id, className: `pp-tutor-history-item${currentId === chat.id ? ' is-active' : ''}`, onClick: () => openConversation(chat), title: chat.title, disabled: busy },

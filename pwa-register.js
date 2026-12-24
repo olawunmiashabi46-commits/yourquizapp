@@ -6,6 +6,17 @@
     location.replace(canonical.href);
     return;
   }
+  // The official PrepPilot SVG mark is also the fallback favicon across every route.
+  if (!document.querySelector('link[rel="icon"]')) {
+    const favicon = document.createElement('link'); favicon.rel = 'icon'; favicon.type = 'image/svg+xml'; favicon.href = '/icons/preppilot.svg'; document.head.append(favicon);
+  }
+  // Authenticated learning routes share a small app shell while retaining page-specific controls.
+  if (document.body?.dataset.requireAccount) {
+    if (!document.querySelector('link[data-pp-app-shell]')) {
+      const stylesheet = document.createElement('link'); stylesheet.rel = 'stylesheet'; stylesheet.href = '/style/app-shell.css'; stylesheet.dataset.ppAppShell = 'true'; document.head.append(stylesheet);
+    }
+    const shellScript = document.createElement('script'); shellScript.src = '/script/app-shell.js'; shellScript.defer = true; document.body.append(shellScript);
+  }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', async () => {
       try {

@@ -34,7 +34,10 @@ function mockBackend(t, options = {}) {
     if (url.includes('/rest/v1/educators?')) return Response.json([]);
     if (url.includes('/rest/v1/paystack_payment_attempts')) {
       const parsed = new URL(url); const body = init.body ? JSON.parse(init.body) : null;
-      if (method === 'POST') { attempt = body; return new Response(null, { status: 201 }); }
+      if (method === 'POST') {
+        if (options.missingPaymentTable) return Response.json({ code: 'PGRST205', message: 'table not found' }, { status: 404 });
+        attempt = body; return new Response(null, { status: 201 });
+      }
       if (method === 'GET') return Response.json(attempt ? [attempt] : []);
       if (method === 'PATCH') {
         if (parsed.searchParams.has('status')) {
@@ -71,6 +74,17 @@ test('initialize creates a server-priced Test Mode checkout and records the atte
   assert.equal(backend.initPayload.currency, 'NGN');
   assert.equal(backend.initPayload.metadata.accountId, profile.id);
   assert.equal(JSON.stringify(result).includes(env.PAYSTACK_SECRET_KEY), false);
+});
+
+test('missing payment-history table stops initialization before contacting Paystack and does not enable Premium', async t => {
+  const backend = mockBackend(t, { missingPaymentTable: true });
+  const response = await initialize({ request: authRequest('/api/payments/paystack/initialize', { planCode: 'student_premium' }), env });
+  const result = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(result.success, false);
+  assert.match(result.message, /payment history is not ready/i);
+  assert.equal(backend.initPayload, null);
+  assert.equal(backend.rpcCalls, 0);
 });
 
 test('only a matching verified successful transaction activates Premium via existing RPC', async t => {
