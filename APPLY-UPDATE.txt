@@ -1,20 +1,28 @@
-PrepPilot UI/navigation update — review before applying
+PrepPilot — focused dashboard spacing correction
 
-This package contains a bounded source update, not a deployment. It preserves the existing Cloudflare Pages / Supabase / payment / Gemini integration files and does not include environment variables, keys, user data, node_modules, or generated dist output.
+This package contains the existing project source with a focused fix for the screenshot's dashboard section spacing and overlapping floating controls. It does not include production secrets or change Cloudflare/Supabase/payment configuration. No deployment was made.
 
-Files changed:
-- functions/_middleware.js
+Root cause:
+- The dashboard overview is a CSS Grid in style/dashboard.css. Its only 14px row gap separated the heading and statistic-card grid; the heading row had no extra lower inset. No overriding selector was found in later dashboard-loaded styles.
+- Dashboard Tutor/install controls were fixed to the viewport, so they covered content as the page scrolled. More bottom padding alone would not solve that.
+
+Modified files:
 - style/dashboard.css
-- style/assistant.css
-- pwa-register.js
-- PREPPILOT-UI-NAV-AUDIT.md (scope and verification report)
+- tests/responsive.test.js
+- PREPPILOT-DASHBOARD-SPACING-REPORT.md
 
-Apply:
-1. Back up the current project and inspect the listed changes in your existing PrepPilot repository/branch.
-2. Copy/merge the listed files into the existing project; do not replace project configuration or environment variables.
-3. From the project root run: npm run check && npm test && npm run build.
-4. Review the Cloudflare Pages preview/staging build first. Verify dashboard → Full progress → Back to dashboard, other protected links, expiry/re-auth, and temporary Supabase outage handling.
-5. Test at narrow phone/tablet/desktop sizes and install/open the PWA on target Android/iOS devices. Check login-card contrast and all floating controls while scrolling.
-6. Deploy only through your existing authorized release process after review. This update was not deployed.
+Apply using the existing GitHub Desktop workflow:
+1. Back up the current project. Open the existing PrepPilot repository in GitHub Desktop; do not create a replacement repository or branch.
+2. Copy/merge the package's changed files into the existing working tree. Review the diff. Keep all current configuration, secrets, environment variables and Cloudflare project settings untouched.
+3. Run from project root: npm run check && npm test && npm run build.
+4. Push to the existing branch only when you approve. Use the existing Cloudflare Pages project prep-pilot-app's Preview deployment to visually review before production promotion.
+5. Manual preview checklist: Desktop and tablet widths; phone portrait and landscape; heading-to-stats separation; cards/charts/recommended step; scroll to page bottom and confirm Install/Tutor controls are in normal flow and don't cover dashboard content; verify Dashboard → Full progress → Back and account-dependent buttons.
+6. Promote/deploy only through your existing authorized process after review. No automatic deployment is part of this package.
 
-Important: the audit report clearly lists what was not browser/device tested; do not treat the passing Node/build checks as proof of device compatibility or live auth behavior.
+Verification already performed in this workspace:
+- npm run check passed.
+- npm test passed (27/27 including a regression assertion).
+- npm run build passed (60 JS files, 39 HTML pages, 119 assets staged).
+- Generated dist/style/dashboard.css was checked for the revised spacing and in-flow controls.
+
+Honest limitation: no rendered browser/device screenshot or real Android/iPhone test was performed here. Read PREPPILOT-DASHBOARD-SPACING-REPORT.md before considering the visual issue fully certified.
