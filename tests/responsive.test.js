@@ -6,7 +6,7 @@ const globalSafety = readFileSync(new URL('../style/responsive-safety.css', impo
 const tutorCss = readFileSync(new URL('../style/tutor-workspace.css', import.meta.url), 'utf8');
 const tutorMarkup = readFileSync(new URL('../tutor.html', import.meta.url), 'utf8');
 const tutorUi = readFileSync(new URL('../script/web-assistant.js', import.meta.url), 'utf8');
-const dashboardCss = readFileSync(new URL('../style/dashboard.css', import.meta.url), 'utf8');
+const dashboardCss = readFileSync(new URL('../style/dashboard-layout.css', import.meta.url), 'utf8');
 const dashboardHtml = readFileSync(new URL('../dashboard.html', import.meta.url), 'utf8');
 
 test('global responsive layer wraps text and constrains common layout/media without hiding overflow', () => {
@@ -18,11 +18,13 @@ test('global responsive layer wraps text and constrains common layout/media with
 });
 
 test('dashboard separates its section header from cards and keeps floating controls in document flow', () => {
-  assert.match(dashboardHtml, /class="prep-overview"[\s\S]*?class="section-heading-row"[\s\S]*?class="stat-grid"/);
-  assert.match(dashboardCss, /\.prep-overview\{[^}]*row-gap:20px/);
-  assert.match(dashboardCss, /\.dashboard-container ~ #pp-assistant-root \.pp-assistant-launcher\{position:static/);
-  assert.match(dashboardCss, /#pp-install-app\{position:static!important/);
-  assert.match(dashboardCss, /@media\(max-width:640px\)[\s\S]*?\.prep-overview\{row-gap:18px/);
+  assert.match(dashboardHtml, /class="prep-overview dashboard-section"[\s\S]*?class="dashboard-section__header"[\s\S]*?class="dashboard-section__body"[\s\S]*?class="stat-grid"/);
+  assert.match(dashboardHtml, /class="dashboard-section dashboard-card"[\s\S]*?class="dashboard-section__header"[\s\S]*?class="dashboard-section__body"/);
+  assert.match(dashboardCss, /--pp-section-space:\s*22px/);
+  assert.match(dashboardCss, /\.dashboard-section__header[\s\S]*?border-bottom/);
+  assert.match(dashboardCss, /\.dashboard-container ~ #pp-assistant-root \.pp-assistant-launcher\s*\{\s*position:\s*static/);
+  assert.match(dashboardCss, /#pp-install-app,[\s\S]*?position:\s*static\s*!important/);
+  assert.match(dashboardCss, /@media\s*\(max-width:\s*640px\)/);
 });
 
 test('Tutor route mounts dedicated workspace and provides mobile drawer, history, and fixed composer layout', () => {
