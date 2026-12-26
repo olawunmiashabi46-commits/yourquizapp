@@ -9,13 +9,6 @@ import { supabase } from "./supabase.js";
 // CHECK ADMIN ACCESS
 // ======================================
 
-const adminAuthenticated = sessionStorage.getItem("adminAuthenticated");
-
-if (adminAuthenticated !== "true") {
-    window.location.href = "admin-login.html";
-}
-
-
 // ======================================
 // SELECTED SUBJECT
 // ======================================

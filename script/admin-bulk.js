@@ -1,9 +1,5 @@
 import { supabase } from './supabase.js';
 
-if (sessionStorage.getItem('adminAuthenticated') !== 'true') {
-    window.location.href = 'admin-login.html';
-}
-
 const SUBJECTS = ['Use of English', 'Mathematics', 'Physics', 'Chemistry', 'Biology',
     'Agricultural Science', 'Economics', 'Accounting', 'Commerce', 'Government',
     'Literature in English', 'History', 'CRS', 'Geography'];

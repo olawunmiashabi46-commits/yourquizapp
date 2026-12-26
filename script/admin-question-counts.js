@@ -1,9 +1,5 @@
 import { supabase } from './supabase.js';
 
-if (sessionStorage.getItem('adminAuthenticated') !== 'true') {
-    window.location.href = 'admin-login.html';
-}
-
 const view = document.getElementById('view');
 function el(tag, className, text) {
     const n = document.createElement(tag);

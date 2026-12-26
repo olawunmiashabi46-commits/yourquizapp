@@ -1,150 +1,49 @@
-// ======================================
-// ADMIN LOGIN
-// ======================================
+import { supabase } from './supabase.js';
 
-const adminLoginForm =
-    document.getElementById("adminLoginForm");
+const form = document.getElementById('adminLoginForm');
+const emailInput = document.getElementById('adminEmail');
+const passwordInput = document.getElementById('adminPassword');
+const adminKeyInput = document.getElementById('adminKey');
+const togglePassword = document.getElementById('toggleAdminKey');
+const message = document.getElementById('adminMessage');
+const submit = form?.querySelector('button[type="submit"]');
 
-const adminKeyInput =
-    document.getElementById("adminKey");
-
-const toggleAdminKey =
-    document.getElementById("toggleAdminKey");
-
-const adminMessage =
-    document.getElementById("adminMessage");
-
-
-// ======================================
-// SHOW / HIDE PASSWORD
-// ======================================
-
-toggleAdminKey.addEventListener("click", () => {
-
-    const isPassword =
-        adminKeyInput.type === "password";
-
-    adminKeyInput.type =
-        isPassword ? "text" : "password";
-
-    toggleAdminKey.innerHTML = isPassword
-        ? '<i data-lucide="eye-off"></i>'
-        : '<i data-lucide="eye"></i>';
-
-    lucide.createIcons();
-
+togglePassword?.addEventListener('click', () => {
+  const isHidden = adminKeyInput.type === 'password';
+  adminKeyInput.type = isHidden ? 'text' : 'password';
+  togglePassword.setAttribute('aria-label', isHidden ? 'Hide admin pass key' : 'Show admin pass key');
+  togglePassword.innerHTML = isHidden ? '<i data-lucide="eye-off"></i>' : '<i data-lucide="eye"></i>';
+  window.lucide?.createIcons();
 });
 
+form?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (submit) submit.disabled = true;
+  message.textContent = 'Verifying your administrator account…';
+  message.setAttribute('role', 'status');
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: emailInput.value.trim(),
+      password: passwordInput.value
+    });
+    if (error || !data?.session?.access_token) throw new Error('Could not sign in to that PrepPilot account. Check your email and password.');
 
-// ======================================
-// ADMIN LOGIN
-// ======================================
-
-adminLoginForm.addEventListener("submit", async (event) => {
-
-    event.preventDefault();
-
-    const adminKey =
-        adminKeyInput.value.trim();
-
-
-    if (!adminKey) {
-
-        adminMessage.textContent =
-            "Please enter your admin pass key.";
-
-        adminMessage.style.color =
-            "#dc2626";
-
-        return;
-
+    const response = await fetch('/api/admin-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
+      body: JSON.stringify({ adminKey: adminKeyInput.value })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) {
+      await supabase.auth.signOut().catch(() => {});
+      throw new Error(result.message || 'This account is not authorized for administration.');
     }
-
-
-    adminMessage.textContent =
-        "Checking access...";
-
-    adminMessage.style.color =
-        "#2563eb";
-
-
-    try {
-
-        const response = await fetch("/api/admin-login", {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                adminKey: adminKey
-            })
-
-        });
-
-
-        // Read the response as text first.
-        // This prevents the JSON error when the response is empty.
-
-        const responseText =
-            await response.text();
-
-
-        let result = {};
-
-        if (responseText) {
-            result = JSON.parse(responseText);
-        }
-
-
-        if (!response.ok || !result.success) {
-
-            throw new Error(
-                result.message ||
-                "The admin API is unavailable in this static preview. Use the Cloudflare Pages deployment or a local Pages Functions preview."
-            );
-
-        }
-
-
-        sessionStorage.setItem(
-            "adminAuthenticated",
-            "true"
-        );
-
-
-        adminMessage.textContent =
-            "Access granted. Opening dashboard...";
-
-        adminMessage.style.color =
-            "#16a34a";
-
-
-        setTimeout(() => {
-
-            window.location.href =
-                "admin.html";
-
-        }, 700);
-
-
-    } catch (error) {
-
-        console.error(
-            "Admin login error:",
-            error
-        );
-
-
-        adminMessage.textContent =
-            error.message ||
-            "Unable to verify admin access.";
-
-        adminMessage.style.color =
-            "#dc2626";
-
-    }
-
+    sessionStorage.removeItem('adminAuthenticated');
+    sessionStorage.removeItem('adminSelectedSubject');
+    sessionStorage.removeItem('adminChampionshipId');
+    window.location.replace('/admin.html');
+  } catch (error) {
+    message.textContent = error.message || 'Unable to verify administrator access.';
+    if (submit) submit.disabled = false;
+  }
 });

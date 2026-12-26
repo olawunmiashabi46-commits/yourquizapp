@@ -147,7 +147,7 @@ async function finishLogin() {
     const { data: { user }, error: userError } = await supabase.auth.getUser();
     if (userError || !user) throw new Error('Supabase Auth did not return a valid user after sign-in. Please try again.');
 
-    const { data: student, error: studentError } = await supabase.from('students').select('*').eq('auth_id', user.id).maybeSingle();
+    const { data: student, error: studentError } = await supabase.from('students').select('id,name,username,category,auth_id,email,plan,plan_expires_at').eq('auth_id', user.id).maybeSingle();
     if (studentError) throw new Error('You are signed in, but PrepPilot could not read your student profile. Check Supabase table access and Row Level Security for this account.');
     if (student) {
         localStorage.setItem('loggedInStudent', JSON.stringify({

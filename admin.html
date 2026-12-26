@@ -118,13 +118,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
         lucide.createIcons();
-
-        // Only the signed-in admin may see this page.
-        if (sessionStorage.getItem('adminAuthenticated') !== 'true') {
-            window.location.href = 'admin-login.html';
-        }
-
-        const go = (id, url) =>
+const go = (id, url) =>
             document.getElementById(id).addEventListener('click', () => { window.location.href = url; });
 
         go('questions-button', 'admin-questions.html');

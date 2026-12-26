@@ -19,10 +19,18 @@
 
       <h1>Admin Access</h1>
       <p class="subtitle">
-        Enter your private admin pass key to continue.
+        Sign in with the authorized administrator account and your admin pass key.
       </p>
 
       <form id="adminLoginForm">
+        <div class="input-group">
+          <label for="adminEmail">Administrator email</label>
+          <input type="email" id="adminEmail" autocomplete="username" inputmode="email" required />
+        </div>
+        <div class="input-group">
+          <label for="adminPassword">Account password</label>
+          <input type="password" id="adminPassword" autocomplete="current-password" required />
+        </div>
         <div class="input-group">
           <label for="adminKey">Admin Pass Key</label>
 

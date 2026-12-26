@@ -6,6 +6,12 @@ const STUDENT_PAGES = new Set([
   '/championship','/chat','/chat-rooms','/novel','/select-subjects','/tutor','/upgrade','/payment-result','/educators'
 ]);
 const EDUCATOR_PAGES = new Set(['/educator-dashboard.html','/create-quiz.html','/educator-dashboard','/create-quiz']);
+const ADMIN_PAGES = new Set([
+  '/admin.html','/admin-questions.html','/admin-bulk.html','/admin-championship.html','/admin-lessons.html',
+  '/admin-question-counts.html','/admin-question-review.html','/admin-reports.html','/add-question.html','/add-championship-question.html',
+  '/admin','/admin-questions','/admin-bulk','/admin-championship','/admin-lessons',
+  '/admin-question-counts','/admin-question-review','/admin-reports','/add-question','/add-championship-question'
+]);
 
 function cookieValue(request, name) {
   const cookie = request.headers.get('Cookie') || '';
@@ -57,8 +63,49 @@ async function checkProfile(env, token, userId, accountType) {
   return rows[0]?.id ? { state: 'valid' } : { state: 'missing' };
 }
 
+async function adminPageResponse(request, env, url) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return accessCheckPage(503);
+  const token = cookieValue(request, 'pp_admin_session');
+  if (!token || token.length > 4096) {
+    const login = new URL('/admin-login.html', url.origin);
+    login.searchParams.set('next', `${url.pathname}${url.search}`);
+    return new Response(null, { status: 302, headers: { Location: login.toString(), 'Cache-Control': 'no-store' } });
+  }
+  let authResponse;
+  try {
+    authResponse = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } });
+  } catch { return accessCheckPage(503); }
+  if (!authResponse.ok) {
+    const login = new URL('/admin-login.html', url.origin);
+    login.searchParams.set('next', `${url.pathname}${url.search}`);
+    return new Response(null, { status: 302, headers: { Location: login.toString(), 'Cache-Control': 'no-store', 'Set-Cookie': 'pp_admin_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0' } });
+  }
+  const user = await authResponse.json().catch(() => null);
+  if (!user?.id) return accessCheckPage(503);
+  const profileUrl = new URL(`${env.SUPABASE_URL}/rest/v1/students`);
+  profileUrl.searchParams.set('select', 'id');
+  profileUrl.searchParams.set('id', 'eq.9');
+  profileUrl.searchParams.set('auth_id', `eq.${user.id}`);
+  profileUrl.searchParams.set('limit', '1');
+  let profileResponse;
+  try {
+    profileResponse = await fetch(profileUrl, { headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` } });
+  } catch { return accessCheckPage(503); }
+  if (!profileResponse.ok) return accessCheckPage(profileResponse.status >= 500 ? 503 : 403);
+  const rows = await profileResponse.json().catch(() => null);
+  if (!Array.isArray(rows) || !rows.some(row => String(row.id) === '9')) {
+    return new Response('Admin access denied.', { status: 403, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+  return null;
+}
+
 export async function onRequest({ request, env, next }) {
   const url = new URL(request.url);
+  if (ADMIN_PAGES.has(url.pathname)) {
+    const denied = await adminPageResponse(request, env, url);
+    if (denied) return denied;
+    return next();
+  }
   const isStudentPage = STUDENT_PAGES.has(url.pathname);
   const isEducatorPage = EDUCATOR_PAGES.has(url.pathname);
   if (!isStudentPage && !isEducatorPage) return next();

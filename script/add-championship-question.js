@@ -1,10 +1,5 @@
 import { supabase } from './supabase.js';
 
-const adminAuthenticated = sessionStorage.getItem('adminAuthenticated');
-if (adminAuthenticated !== 'true') {
-    window.location.href = 'admin-login.html';
-}
-
 const quizId = sessionStorage.getItem('adminChampionshipId');
 if (!quizId) {
     window.location.href = 'admin-championship.html';

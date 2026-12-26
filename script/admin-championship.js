@@ -1,10 +1,5 @@
 import { supabase } from './supabase.js';
 
-const adminAuthenticated = sessionStorage.getItem('adminAuthenticated');
-if (adminAuthenticated !== 'true') {
-    window.location.href = 'admin-login.html';
-}
-
 function generateQuizCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let code = '';

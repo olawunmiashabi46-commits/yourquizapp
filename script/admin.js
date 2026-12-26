@@ -3,12 +3,6 @@
 // ==================================
 
 // CHECK ADMIN ACCESS
-const adminAuthenticated = sessionStorage.getItem("adminAuthenticated");
-
-if (adminAuthenticated !== "true") {
-    window.location.href = "admin-login.html";
-}
-
 const subjectButtons = document.querySelectorAll(".subject-button");
 
 
