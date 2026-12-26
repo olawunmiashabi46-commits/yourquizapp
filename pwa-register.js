@@ -17,7 +17,8 @@
     }
     const shellScript = document.createElement('script'); shellScript.src = '/script/app-shell.js'; shellScript.defer = true; document.body.append(shellScript);
   }
-  const adminPaths = new Set(['/admin.html','/admin-questions.html','/admin-bulk.html','/admin-championship.html','/admin-lessons.html','/admin-question-counts.html','/admin-question-review.html','/admin-reports.html','/add-question.html','/add-championship-question.html']);
+  const adminHtmlPaths = ['/admin.html','/admin-questions.html','/admin-bulk.html','/admin-championship.html','/admin-lessons.html','/admin-question-counts.html','/admin-question-review.html','/admin-reports.html','/add-question.html','/add-championship-question.html'];
+  const adminPaths = new Set(adminHtmlPaths.flatMap(path => [path, path.replace(/\.html$/, '')]));
   if (adminPaths.has(location.pathname)) {
     const stylesheet = document.createElement('link'); stylesheet.rel = 'stylesheet'; stylesheet.href = '/style/admin-shell.css'; document.head.append(stylesheet);
     const shellScript = document.createElement('script'); shellScript.type = 'module'; shellScript.src = '/script/admin-shell.js'; document.body.append(shellScript);
