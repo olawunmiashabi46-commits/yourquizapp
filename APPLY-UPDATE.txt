@@ -1,29 +1,24 @@
-PrepPilot branding/app-shell update and Paystack diagnosis — not production-ready until DB/config review
+PrepPilot Paystack payment-history migration audit — review before application
 
-This package preserves the existing repository, branch, Cloudflare Pages configuration, authentication, PWA/service worker and Paystack server verification. No deployment or database/secret change was made.
+No deploy or database write was performed. The existing migration is `database/2026_paystack_payment_attempts.sql`; it is included unchanged. The package adds the read-only `database/verify_paystack_payment_attempts.sql` check and improves endpoint error classification. Read `PREPPILOT-PAYMENT-HISTORY-MIGRATION-REPORT.md` for the audit and boundaries.
 
-Code files changed
-- 38 root HTML files (all except index.html): add official `/icons/preppilot.svg` favicon; index already had it.
-- `script/app-shell.js` (new): shared logo/app header for protected pages that had no header; existing brand links go to the account dashboard.
-- `style/app-shell.css` (new): header layout.
-- `pwa-register.js`: app-shell loader and favicon fallback; service worker registration/offline behavior left intact.
-- `script/web-assistant.js`: official mark and Tutor logo link to dashboard.
-- `dashboard.html`: official favicon plus clickable PrepPilot dashboard logo.
-- `package.json`: syntax check for the new script.
-- `tests/responsive.test.js`: logo/favicon app-shell regression test.
+GitHub Desktop code workflow:
+1. Back up the current project. In GitHub Desktop open the existing PrepPilot repository and main branch (do not create a replacement repo/branch).
+2. Extract/merge the package into the existing working tree. Preserve project settings and secrets; review all changed files.
+3. Run `npm run check && npm test && npm run build` in the project root.
+4. Commit/push only through your current GitHub Desktop workflow when you approve.
+5. Do not promote code to Production until the database/bindings and Preview checkout checks below are completed.
 
-Payment diagnosis
-The screenshot message means the server's Supabase REST request to `paystack_payment_attempts` got HTTP 400/404. Paystack initialization records an attempt before calling Paystack, so the table failure stops checkout before Paystack. Repository notes mark the additive migration `database/2026_paystack_payment_attempts.sql` as unapplied. Confirm Cloudflare `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` point at the same project as the browser client before applying any schema change. Expected browser project URL (not secret): `https://leblwhnkcwlhmcjjhtse.supabase.co`.
+Supabase inspection (no secret values needed):
+1. Open the Supabase Dashboard and select the project matching Cloudflare Pages `SUPABASE_URL`. The checked-in browser client currently points to `https://leblwhnkcwlhmcjjhtse.supabase.co`; verify Cloudflare `SUPABASE_URL` matches it.
+2. In that project's SQL Editor, run `database/verify_paystack_payment_attempts.sql`. It performs SELECT-only checks for the table, columns, indexes, RLS and grants. It changes nothing.
+3. If the table is absent, have the authorized database administrator review and apply the existing additive `database/2026_paystack_payment_attempts.sql` using the established migration workflow. If it exists but has a different shape, stop and inspect existing rows/schema; do not run a blind replacement or drop anything.
+4. Confirm Cloudflare `SUPABASE_SERVICE_ROLE_KEY` belongs to the same project as `SUPABASE_URL`, is a Cloudflare Secret, and is never placed in browser JS. Check `SUPABASE_ANON_KEY` project match too. No secret values are requested or included.
+5. Check the existing `apply_payment` RPC separately; the table migration does not define it.
 
-Do not skip payment-attempt storage or lower verification checks. No new secret key can fix a missing DB table. No secret values are requested.
+Preview validation required:
+- With Paystack Test Mode, verify a signed-in student's history shows only that student's attempts and no other user's data.
+- Test attempt initialization, cancel/failed checkout, server verification, webhook signature handling and activation only on verified success.
+- Check logs for no schema error. Do not make a live charge as a smoke test.
 
-Required steps before payment can be called fixed:
-1. Use the existing GitHub Desktop repository/branch. Copy/merge these project files and review the diff; do not replace the repository or Cloudflare setup.
-2. Run `npm run check && npm test && npm run build` locally.
-3. Separately, an authorized database administrator should inspect the target Supabase project and the existing migration `database/2026_paystack_payment_attempts.sql`, confirm its schema safety, and apply it through the normal migration process if appropriate. This package did not execute SQL.
-4. Confirm the existing `apply_payment` function's signature/idempotency separately; the additive attempt-table migration does not create that function.
-5. Confirm existing Cloudflare bindings: `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` for the same Supabase project, plus `SUPABASE_ANON_KEY`; Paystack server Secret `PAYSTACK_SECRET_KEY` in intended mode; optional matching `PAYSTACK_PUBLIC_KEY`; webhook Secret `PAYSTACK_WEBHOOK_SECRET` if timestamped webhooks are configured. Never place secrets in browser files or send them here.
-6. Use Cloudflare Preview and Paystack Test Mode to test start, cancel, verification, history and webhook handling. Do not test by making a real charge. Production payment remains a blocker until this passes.
-7. Only after Preview review and your approval, use the existing GitHub Desktop push and Cloudflare Pages release workflow. No production deployment is recommended yet because DB bindings/migration/real payment path have not been validated.
-
-Local results: `npm run check` passed; `npm test` passed 28/28; `npm run build` passed (61 JS, 39 HTML, 122 assets). These are mock/code/build checks, not a live payment or device/browser test. Details are in `PREPPILOT-BRANDING-PAYMENT-AUDIT.md`.
+Tests/build in this workspace: `npm run check` passed; `npm test` passed 31/31; `npm run build` passed (61 JS, 39 HTML, 122 assets staged). Tests use mocks; production database and real Paystack were not connected. Do not declare payment fixed or deploy/promote until the authorized SQL/config/Preview checks pass. No automatic deployment was made.

@@ -4,6 +4,7 @@ import { createHmac, webcrypto } from 'node:crypto';
 import { onRequestPost as initialize } from '../functions/api/payments/paystack/initialize.js';
 import { onRequestPost as verify } from '../functions/api/payments/paystack/verify.js';
 import { onRequestPost as webhook } from '../functions/api/payments/paystack/webhook.js';
+import { onRequestGet as paymentHistory } from '../functions/api/payments/paystack/history.js';
 import { onRequestPost as createPageSession, onRequestDelete as clearPageSession } from '../functions/api/session.js';
 import { onRequest as pageMiddleware } from '../functions/_middleware.js';
 import { verifyPaystackWebhookSignature } from '../functions/_lib/paystack.js';
@@ -59,6 +60,43 @@ function mockBackend(t, options = {}) {
   t.after(() => { globalThis.fetch = previous; });
   return { get attempt() { return attempt; }, get initPayload() { return initPayload; }, get rpcCalls() { return rpcCalls; } };
 }
+
+test('payment history is authenticated and queried only for the signed-in user', async t => {
+  const previous = globalThis.fetch;
+  let query = null;
+  const ownRow = { reference: 'PREPPILOT-own', plan_code: 'student_premium', amount_kobo: 500000, currency: 'NGN', status: 'success' };
+  globalThis.fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith('/auth/v1/user')) return Response.json(user);
+    if (url.includes('/rest/v1/paystack_payment_attempts?')) { query = new URL(url).searchParams; return Response.json([ownRow]); }
+    throw new Error(`Unexpected request ${url}`);
+  };
+  t.after(() => { globalThis.fetch = previous; });
+  const request = new Request('https://preppilot.test/api/payments/paystack/history', { headers: { Authorization: 'Bearer session-test' } });
+  const response = await paymentHistory({ request, env });
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(result.transactions, [ownRow]);
+  assert.equal(query.get('auth_user_id'), `eq.${user.id}`);
+  assert.match(query.get('select'), /reference,plan_code,amount_kobo,currency,status/);
+  assert.equal(query.get('limit'), '20');
+});
+
+test('payment history reports a missing schema migration without exposing provider details', async t => {
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    if (String(input).endsWith('/auth/v1/user')) return Response.json(user);
+    if (String(input).includes('/rest/v1/paystack_payment_attempts?')) return Response.json({ code: 'PGRST205', message: 'table not found' }, { status: 404 });
+    throw new Error('Unexpected request');
+  };
+  t.after(() => { globalThis.fetch = previous; });
+  const request = new Request('https://preppilot.test/api/payments/paystack/history', { headers: { Authorization: 'Bearer session-test' } });
+  const response = await paymentHistory({ request, env });
+  const result = await response.json();
+  assert.equal(response.status, 503);
+  assert.match(result.message, /apply or verify the additive payment-history migration/i);
+  assert.doesNotMatch(result.message, /PGRST205|table not found/i);
+});
 
 test('initialize creates a server-priced Test Mode checkout and records the attempt', async t => {
   const backend = mockBackend(t);

@@ -77,6 +77,17 @@ function paymentUrl(env, _path, query = '') {
   url.search = query;
   return url;
 }
+const PAYMENT_HISTORY_MIGRATION_MESSAGE = 'Paystack payment history is not ready. Ask the site administrator to apply or verify the additive payment-history migration.';
+function isPaymentHistorySchemaError(status, payload) {
+  const code = String(payload?.code || '').toUpperCase();
+  const text = `${payload?.message || ''} ${payload?.details || ''}`;
+  return status === 404 || ['PGRST204', 'PGRST205', '42P01', '42703'].includes(code) || /could not find (the )?(table|column)|relation .* does not exist|schema cache.*(table|column)|table .* not found/i.test(text);
+}
+function paymentHistoryError(response, fallback, payload) {
+  if (isPaymentHistorySchemaError(response.status, payload)) return new Error(PAYMENT_HISTORY_MIGRATION_MESSAGE);
+  if (response.status === 401 || response.status === 403) return new Error('Supabase rejected the payment service credentials. Confirm SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY use the same project.');
+  return new Error(fallback);
+}
 async function insertAttempt(env, attempt) {
   let response;
   try {
@@ -85,19 +96,16 @@ async function insertAttempt(env, attempt) {
     });
   } catch { throw new Error('Payment history service is unavailable. Please try again later.'); }
   if (!response.ok) {
-    if (response.status === 404 || response.status === 400) throw new Error('Paystack payment history is not ready. Ask the site administrator to apply the additive payment-history migration.');
-    throw new Error('Could not safely record this payment attempt. Please try again.');
+    const payload = await response.json().catch(() => null);
+    throw paymentHistoryError(response, 'Could not safely record this payment attempt. Please try again.', payload);
   }
 }
 export async function getAttempt(env, reference) {
   const url = paymentUrl(env, '', `reference=eq.${encodeURIComponent(reference)}&select=reference,auth_user_id,account_id,account_type,plan_code,customer_email,amount_kobo,currency,status,provider_transaction_id,created_at,updated_at,processing_started_at,paid_at&limit=1`);
   const response = await fetch(url, { headers: serviceHeaders(env) });
-  const rows = await response.json().catch(() => null);
-  if (!response.ok) {
-    if (response.status === 404 || response.status === 400) throw new Error('Paystack payment history is not ready. Ask the site administrator to apply the additive payment-history migration.');
-    throw new Error('Could not load this payment reference.');
-  }
-  return Array.isArray(rows) ? rows[0] || null : null;
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) throw paymentHistoryError(response, 'Could not load this payment reference.', payload);
+  return Array.isArray(payload) ? payload[0] || null : null;
 }
 async function updateAttempt(env, reference, patch) {
   const url = paymentUrl(env, '', `reference=eq.${encodeURIComponent(reference)}`);
@@ -272,12 +280,10 @@ export async function verifyAndApplyPayment(env, user, reference) {
 export async function listPaymentHistory(env, userId) {
   const url = paymentUrl(env, '', `auth_user_id=eq.${encodeURIComponent(userId)}&select=reference,plan_code,amount_kobo,currency,status,created_at,updated_at,paid_at&order=created_at.desc&limit=20`);
   const response = await fetch(url, { headers: serviceHeaders(env) });
-  const rows = await response.json().catch(() => null);
-  if (!response.ok || !Array.isArray(rows)) {
-    if (response.status === 404 || response.status === 400) throw new Error('Paystack payment history is not ready. Ask the site administrator to apply the additive payment-history migration.');
-    throw new Error('Could not load payment history.');
-  }
-  return rows;
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) throw paymentHistoryError(response, 'Could not load payment history. Please try again later.', payload);
+  if (!Array.isArray(payload)) throw new Error('Payment history returned an unexpected response. Please try again later.');
+  return payload;
 }
 function equalBytesConstantTime(a, b) {
   if (a.length !== b.length) return false;
