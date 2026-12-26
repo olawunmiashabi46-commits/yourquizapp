@@ -11,7 +11,8 @@ if (!student?.id) {
     { selector: '#tutor-button', title: 'AI Tutor', body: 'Open the Tutor workspace for supported study help. Premium and internet requirements still apply.' },
     { selector: '#upgrade-button', title: 'Premium', body: 'See the current Premium features and plan details. Payment and activation continue through the existing verified flow.' },
     { selector: '.dashboard-event-stack', title: 'Championships', body: 'When a Championship is scheduled for your eligibility, its announcement appears here. Open it to review dates, registration, instructions, and the published cash-prize information.', optional: true },
-    { selector: '#quick-access-title', title: 'You’re ready', body: 'You can revisit this tour any time with “Take a quick tour”. Notifications and preferences will be introduced here when their centre is available.' }
+    { selector: '#pp-notification-bell', title: 'Notification Centre', body: 'Open your updates, mark them as read, and manage Championship, study, streak, reminder-time, study-day, and quiet-hour preferences.' },
+    { selector: '#quick-access-title', title: 'You’re ready', body: 'You can revisit this tour any time with “Take a quick tour”. Choose one helpful next step and keep building your study rhythm.' }
   ];
 
   let current = 0;

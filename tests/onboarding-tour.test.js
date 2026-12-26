@@ -24,4 +24,6 @@ test('tour covers current quiz, progress/streak, novel, Premium and Championship
   }
   assert.match(source, /title: 'Championships'/);
   assert.match(source, /title: 'AI Tutor'/);
+  assert.match(source, /#pp-notification-bell/);
+  assert.match(source, /title: 'Notification Centre'/);
 });
