@@ -1,1 +1,116 @@
-.pp-admin-bar{position:sticky;top:0;z-index:1100;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;min-height:68px;padding:10px clamp(16px,3vw,36px);background:linear-gradient(105deg,#243a99,#5144ad 58%,#147d80);color:#fff;box-shadow:0 8px 24px rgba(35,44,112,.2);font:14px/1.35 Inter,system-ui,-apple-system,'Segoe UI',sans-serif}.pp-admin-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff;text-decoration:none}.pp-admin-brand img{display:block;width:38px;height:38px;border-radius:12px}.pp-admin-brand strong,.pp-admin-brand small{display:block}.pp-admin-brand strong{font-size:15px}.pp-admin-brand small{font-size:10px;color:#dce4ff}.pp-admin-links{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:thin}.pp-admin-links a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 11px;border:1px solid transparent;border-radius:11px;color:#eef2ff;text-decoration:none;font-size:12px;font-weight:700;white-space:nowrap}.pp-admin-links a:hover,.pp-admin-links a[aria-current=page]{border-color:#ffffff3b;background:#ffffff20;color:#fff}.pp-admin-signout{min-height:42px;padding:0 13px;border:1px solid #ffffff54;border-radius:11px;background:#ffffff15;color:#fff;font:700 12px system-ui;cursor:pointer}.pp-admin-signout:hover{background:#ffffff27}.pp-admin-signout:disabled{opacity:.6}.pp-admin-bar :focus-visible{outline:3px solid #9cf0dd;outline-offset:2px}@media(max-width:800px){.pp-admin-bar{grid-template-columns:1fr auto;gap:7px 12px;padding:9px 12px}.pp-admin-links{grid-column:1/-1;grid-row:2;justify-content:flex-start;order:3;width:100%;padding-bottom:2px}.pp-admin-signout{grid-column:2;grid-row:1}.pp-admin-links a{min-height:42px;padding-inline:12px}}@media(max-width:380px){.pp-admin-brand small{display:none}.pp-admin-links a{font-size:11px;padding-inline:10px}}
+/* Shared administrator header and responsive navigation. */
+.pp-admin-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1100;
+  width: 100%;
+  min-height: 68px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 10px clamp(16px, 3vw, 36px);
+  background: linear-gradient(105deg, #243a99, #5144ad 58%, #147d80);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(35, 44, 112, .2);
+  font: 14px/1.35 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.pp-admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: max-content;
+  color: #fff;
+  text-decoration: none;
+}
+.pp-admin-brand img { display: block; width: 38px; height: 38px; border-radius: 12px; }
+.pp-admin-brand strong, .pp-admin-brand small { display: block; }
+.pp-admin-brand strong { font-size: 15px; }
+.pp-admin-brand small { color: #dce4ff; font-size: 10px; }
+.pp-admin-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 1.1vw, 16px);
+  min-width: 0;
+}
+.pp-admin-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: #eef2ff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.pp-admin-links a:hover, .pp-admin-links a[aria-current="page"] {
+  border-color: rgba(255, 255, 255, .24);
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+}
+.pp-admin-signout, .pp-admin-menu-toggle {
+  min-height: 42px;
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font: 700 12px system-ui, sans-serif;
+  cursor: pointer;
+}
+.pp-admin-signout { padding: 0 14px; white-space: nowrap; }
+.pp-admin-menu-toggle { display: none; padding: 0 13px; }
+.pp-admin-signout:hover, .pp-admin-menu-toggle:hover { background: rgba(255, 255, 255, .23); }
+.pp-admin-signout:disabled { opacity: .6; }
+.pp-admin-bar :focus-visible { outline: 3px solid #9cf0dd; outline-offset: 3px; }
+
+/* Move the install prompt into normal page flow on admin tools so it never masks controls. */
+body.pp-admin-page { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+body.pp-admin-page #pp-install-app,
+body.pp-admin-page #pp-ios-install-help {
+  position: static !important;
+  display: flex !important;
+  width: max-content !important;
+  min-height: 48px !important;
+  max-width: calc(100vw - 32px) !important;
+  margin: 16px auto max(18px, env(safe-area-inset-bottom)) !important;
+}
+
+@media (max-width: 1120px) {
+  .pp-admin-bar { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; }
+  .pp-admin-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .pp-admin-links {
+    display: none;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    padding: 8px;
+    align-items: stretch;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 14px;
+    background: rgba(22, 34, 105, .3);
+  }
+  .pp-admin-bar[data-menu-open="true"] .pp-admin-links { display: flex; }
+  .pp-admin-links a { justify-content: flex-start; min-height: 44px; padding-inline: 14px; font-size: 13px; }
+  .pp-admin-brand { grid-column: 1; }
+  .pp-admin-menu-toggle { grid-column: 3; grid-row: 1; }
+  .pp-admin-signout { grid-column: 4; grid-row: 1; }
+}
+@media (max-width: 520px) {
+  .pp-admin-bar { grid-template-columns: minmax(0, 1fr) auto auto; min-height: 62px; padding: 8px 12px; gap: 8px; }
+  .pp-admin-brand { gap: 8px; }
+  .pp-admin-brand img { width: 34px; height: 34px; }
+  .pp-admin-brand strong { font-size: 14px; }
+  .pp-admin-brand small { font-size: 9px; }
+  .pp-admin-menu-toggle, .pp-admin-signout { min-height: 42px; padding-inline: 10px; font-size: 11px; }
+  body.pp-admin-page #pp-install-app,
+  body.pp-admin-page #pp-ios-install-help { width: calc(100% - 24px) !important; max-width: 420px !important; justify-content: center; }
+}

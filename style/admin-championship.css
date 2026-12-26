@@ -1,298 +1,77 @@
-/* ======================================
-   GLOBAL RESET & FONTS
-====================================== */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
+/* Championship administration layout and form controls. */
+* { box-sizing: border-box; }
 body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: #f8fafc; /* Clean off-white background */
-    color: #1e293b;
-    min-height: 100vh;
-    width: 100%;
-    padding: 30px 15px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    overflow-x: hidden;
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;
+  padding: 0 16px 24px;
+  display: block;
+  overflow-x: clip;
+  color: #1e293b;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
-
-/* ======================================
-   HIDDEN UTILITY CLASS
-====================================== */
-.hidden {
-    display: none !important;
-}
-
-/* ======================================
-   CARD & LAYOUT
-====================================== */
+.hidden { display: none !important; }
 .create-container {
-    width: 100%;
-    max-width: 500px;
-    margin: 0 auto;
+  width: min(100%, 900px);
+  margin: clamp(18px, 3vw, 34px) auto 24px;
 }
-
 .create-card {
-    background: #ffffff;
-    padding: 35px 25px;
-    border-radius: 16px;
-    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05);
-    border: 1px solid #e2e8f0;
-    text-align: center;
+  width: 100%;
+  padding: clamp(22px, 4vw, 42px);
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 14px 34px rgba(31, 44, 105, .09);
+  text-align: center;
 }
-
-.create-icon {
-    font-size: 36px;
-    margin-bottom: 10px;
+.create-icon { display: grid; place-items: center; margin-bottom: 12px; color: #6550cf; }
+.create-icon svg { width: 34px; height: 34px; }
+.create-card h1 { margin: 0 0 8px; color: #172144; font-size: clamp(24px, 3vw, 32px); line-height: 1.2; }
+.description { max-width: 680px; margin: 0 auto 28px; color: #5e6984; font-size: 15px; line-height: 1.6; }
+.form-group { margin: 0 0 20px; text-align: left; }
+.form-group label { display: block; margin: 0 0 8px; color: #2f3a59; font-size: 14px; font-weight: 750; }
+.form-group input:not([type=checkbox]), .form-group select, .form-group textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #cbd4e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2b49;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.45;
 }
-
-h1 {
-    font-size: 24px;
-    color: #0f172a; /* Deep Navy Header */
-    margin-bottom: 6px;
-}
-
-.description {
-    color: #64748b; /* Muted Slate */
-    font-size: 14px;
-    margin-bottom: 24px;
-    line-height: 1.4;
-}
-
-/* ======================================
-   FORM INPUTS & LABELS
-====================================== */
-.form-group {
-    text-align: left;
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    display: block;
-    font-weight: bold;
-    color: #334155;
-    font-size: 14px;
-    margin-bottom: 6px;
-}
-
-input[type="text"],
-select {
-    width: 100%;
-    height: 48px;
-    padding: 0 14px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 10px;
-    font-size: 15px;
-    outline: none;
-    color: #0f172a;
-    background: #f8fafc;
-    transition: all 0.2s ease;
-}
-
-input[type="text"]:focus,
-select:focus {
-    border-color: #059669; /* Emerald Green focus */
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.15);
-}
-
-.subject-help {
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 10px;
-}
-
-.subject-placeholder {
-    font-size: 14px;
-    color: #94a3b8;
-    font-style: italic;
-}
-
-/* 2-COLUMN GRID LAYOUT FOR SUBJECT CARDS */
-.subjects-container {
-    display: none;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    max-height: 250px;
-    overflow-y: auto;
-    padding: 12px;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 10px;
-    margin-top: 10px;
-}
-
-/* Show container as grid when active */
-.subjects-container.active {
-    display: grid;
-}
-
-/* SUBJECT CARD OPTION STYLING */
-.subject-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    color: #334155;
-    cursor: pointer;
-    font-weight: 600;
-    margin: 0;
-    padding: 10px;
-    background: #ffffff;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-}
-
-.subject-option:hover {
-    background: #ecfdf5; /* Emerald tint */
-    border-color: #059669;
-    color: #065f46;
-}
-
-.subject-option input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    accent-color: #059669; /* Emerald Green Checkbox */
-}
-
-/* ======================================
-   ERROR MESSAGES & STATUS
-====================================== */
-#error-message {
-    color: #dc2626; /* Crimson Red */
-    font-size: 13px;
-    margin-bottom: 12px;
-    text-align: left;
-    font-weight: 600;
-}
-
-/* ======================================
-   BUTTONS
-====================================== */
-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    height: 48px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    border: none;
-    background: linear-gradient(135deg, #059669 0%, #047857 100%); /* Emerald Gradient */
-    color: #ffffff;
-    margin-top: 10px;
-    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
-}
-
-button:hover {
-    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
-    box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35);
-}
-
-button:disabled {
-    background: #e2e8f0;
-    color: #94a3b8;
-    box-shadow: none;
-    cursor: not-allowed;
-}
-
-#copy-button,
-#back-button {
-    background: #1e3a8a; /* Deep Navy Blue */
-    color: #ffffff;
-    border: none;
-    box-shadow: 0 4px 10px rgba(30, 58, 138, 0.2);
-}
-
-#copy-button:hover,
-#back-button:hover {
-    background: #1e40af;
-}
-
-/* ======================================
-   QUIZ LOBBY / RESULT BOX
-====================================== */
-.quiz-result {
-    margin-top: 20px;
-    padding: 20px;
-    background: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    border-radius: 12px;
-    text-align: center;
-}
-
-.success-message {
-    color: #166534;
-    font-weight: bold;
-    font-size: 16px;
-    margin-bottom: 12px;
-}
-
-.code-label {
-    font-size: 13px;
-    color: #64748b;
-}
-
-#quiz-code {
-    display: block;
-    font-size: 32px;
-    letter-spacing: 4px;
-    color: #0f172a;
-    margin: 6px 0 12px 0;
-}
-
-.share-message {
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 14px;
-}
-
-.creator-lobby {
-    margin-top: 18px;
-    padding-top: 15px;
-    border-top: 1px dashed #cbd5e1;
-}
-
-.creator-lobby h2 {
-    font-size: 18px;
-    color: #0f172a;
-    margin-bottom: 8px;
-}
-
-#participant-count,
-#creator-status {
-    font-size: 14px;
-    color: #334155;
-    margin-bottom: 6px;
-}
-/* Phase 3 additions */
-.form-group textarea {
-    width: 100%; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 10px;
-    font-size: 15px; font-family: inherit; min-height: 70px; resize: vertical;
-}
-.champ-list { margin-top: 24px; text-align: left; }
-.champ-row {
-    border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-}
+.form-group textarea { min-height: 96px; resize: vertical; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: 3px solid rgba(101, 80, 207, .16); border-color: #6550cf; }
+.subject-help { margin: 0 0 10px; color: #64748b; font-size: 13px; }
+.subject-placeholder { color: #7a869f; font-size: 14px; font-style: italic; }
+.subjects-container { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-height: 280px; overflow-y: auto; margin-top: 10px; padding: 12px; border: 1px solid #dfe5f2; border-radius: 12px; background: #f8f9ff; }
+.subjects-container.active { display: grid; }
+.subject-option { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 0; padding: 10px; border: 1px solid #e0e5f0; border-radius: 10px; background: #fff; color: #334155; font-size: 14px; font-weight: 650; cursor: pointer; }
+.subject-option:hover { border-color: #6550cf; background: #f5f3ff; }
+.subject-option input { width: 17px; height: 17px; accent-color: #6550cf; }
+#create-button.app-button { min-height: 50px; margin-top: 8px; border-radius: 12px; }
+#create-button svg { width: 19px; height: 19px; }
+#error-message { min-height: 20px; margin: 10px 0 0; color: #b42332; font-size: 14px; text-align: left; }
+.champ-list { margin-top: 26px; text-align: left; }
+.champ-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; padding: 14px 16px; border: 1px solid #e1e6f0; border-radius: 13px; background: rgba(255,255,255,.8); }
 .champ-row .champ-info { font-size: 14px; }
-.champ-row .champ-info b { display: block; font-size: 15px; margin-bottom: 2px; }
-.champ-status { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: bold; }
+.champ-row .champ-info b { display: block; margin-bottom: 3px; font-size: 15px; }
+.champ-status { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 750; }
 .status-scheduled { background: #fef9c3; color: #854d0e; }
 .status-started { background: #dcfce7; color: #166534; }
 .status-ended { background: #e2e8f0; color: #475569; }
-.champ-row button {
-    padding: 8px 14px; border: none; border-radius: 8px; background: #2563eb; color: #fff;
-    font-size: 13px; cursor: pointer; font-weight: bold;
+.champ-row button { width: auto; min-height: 40px; margin: 0; padding: 8px 14px; border: 0; border-radius: 9px; background: #4055df; color: #fff; font-size: 13px; font-weight: 750; cursor: pointer; }
+.champ-row button.secondary { background: #eef1f8; color: #334155; }
+@media (max-width: 600px) {
+  body { padding-inline: 12px; }
+  .create-container { margin-top: 16px; }
+  .create-card { padding: 22px 16px; border-radius: 17px; }
+  .description { margin-bottom: 22px; font-size: 14px; }
+  .form-group { margin-bottom: 17px; }
+  .form-group input:not([type=checkbox]), .form-group select, .form-group textarea { font-size: 16px; }
+  .subjects-container { grid-template-columns: 1fr; max-height: 240px; }
+  .champ-row { align-items: flex-start; }
 }
-.champ-row button.secondary { background: #f1f5f9; color: #334155; }

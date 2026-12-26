@@ -20,6 +20,7 @@
   const adminHtmlPaths = ['/admin.html','/admin-questions.html','/admin-bulk.html','/admin-championship.html','/admin-lessons.html','/admin-question-counts.html','/admin-question-review.html','/admin-reports.html','/add-question.html','/add-championship-question.html'];
   const adminPaths = new Set(adminHtmlPaths.flatMap(path => [path, path.replace(/\.html$/, '')]));
   if (adminPaths.has(location.pathname)) {
+    document.body.classList.add('pp-admin-page');
     const stylesheet = document.createElement('link'); stylesheet.rel = 'stylesheet'; stylesheet.href = '/style/admin-shell.css'; document.head.append(stylesheet);
     const shellScript = document.createElement('script'); shellScript.type = 'module'; shellScript.src = '/script/admin-shell.js'; document.body.append(shellScript);
   }
