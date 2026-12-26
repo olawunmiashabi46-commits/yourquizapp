@@ -106,6 +106,8 @@ if (leaderboardButton) {
 if (novelButton) {
     novelButton.addEventListener('click', () => { window.location.href = 'novel.html'; });
 }
+const tutorButton = document.getElementById('tutor-button');
+if (tutorButton) tutorButton.addEventListener('click', () => { window.location.href = 'tutor.html'; });
 
 // ======================================
 // JOIN QUIZ (MULTIPLAYER)

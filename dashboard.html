@@ -17,7 +17,7 @@
 
 <link rel="stylesheet" href="style/aurora.css">
 <link rel="stylesheet" href="style/assistant.css">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/preppilot-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PrepPilot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4358e8"><link rel="stylesheet" href="style/polish.css"><link rel="stylesheet" href="style/dashboard-layout.css"><script>document.documentElement.classList.add('pp-auth-checking')</script><style>html.pp-auth-checking body{visibility:hidden}html.pp-auth-checking{background:#e8eaff}</style>  <link rel="icon" type="image/svg+xml" href="/icons/preppilot.svg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/preppilot-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PrepPilot"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#4358e8"><link rel="stylesheet" href="style/polish.css"><link rel="stylesheet" href="style/dashboard-layout.css"><link rel="stylesheet" href="style/onboarding-tour.css"><script>document.documentElement.classList.add('pp-auth-checking')</script><style>html.pp-auth-checking body{visibility:hidden}html.pp-auth-checking{background:#e8eaff}</style>  <link rel="icon" type="image/svg+xml" href="/icons/preppilot.svg">
 </head>
 
 <body data-require-account="student">
@@ -67,7 +67,7 @@
             </section>
 
             <section class="dashboard-section dashboard-card" aria-labelledby="quick-access-title">
-                <header class="dashboard-section__header"><div class="dashboard-section__heading"><p class="dashboard-kicker">PICK UP WHERE YOU LEFT OFF</p><h2 id="quick-access-title"><i data-lucide="command"></i> Quick access</h2><p>Jump straight into the part of your prep you need today.</p></div></header>
+                <header class="dashboard-section__header"><div class="dashboard-section__heading"><p class="dashboard-kicker">PICK UP WHERE YOU LEFT OFF</p><h2 id="quick-access-title"><i data-lucide="command"></i> Quick access</h2><p>Jump straight into the part of your prep you need today.</p></div><button id="pp-tour-replay" class="pp-tour-replay" type="button"><i data-lucide="help-circle"></i> Take a quick tour</button></header>
                 <div class="dashboard-section__body">
 
 
@@ -157,6 +157,12 @@
                     <button id="novel-button">
                         <i data-lucide="book-open-check"></i>
                         <span>UTME Novel Study</span>
+                    </button>
+
+                    <!-- AI TUTOR -->
+                    <button id="tutor-button">
+                        <i data-lucide="sparkles"></i>
+                        <span>AI Tutor</span>
                     </button>
 
                     <!-- LEADERBOARD -->
@@ -256,6 +262,7 @@
     <script
         src="script/dashboard.js"
     ></script>
+    <script type="module" src="script/onboarding-tour.js"></script>
 
 <div id="pp-assistant-root"></div>
 <script src="vendor/react/react.production.min.js"></script>
