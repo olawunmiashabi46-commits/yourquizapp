@@ -1,0 +1,10 @@
+name = "preppilot-notification-scheduler"
+main = "src/index.js"
+compatibility_date = "2026-12-15"
+workers_dev = true
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+# Add SUPABASE_URL as a regular Worker variable and SUPABASE_SERVICE_ROLE_KEY as a Secret
+# in the Cloudflare dashboard. Never commit the service-role key in this file or Git.

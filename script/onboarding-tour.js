@@ -3,13 +3,16 @@ if (!student?.id) {
   // Educators use a separate workspace; this tour is for student accounts.
 } else {
   const storageKey = `pp_onboarding_v1_${student.id}`;
+  const premiumActive = student.plan === 'premium' && (!student.planExpiresAt || new Date(student.planExpiresAt) > new Date());
   const steps = [
     { selector: '.dashboard-header', title: 'Welcome to PrepPilot', body: 'Your dashboard brings together your study momentum and the next useful step. This short tour shows you where to begin.' },
     { selector: '#start-quiz-button', title: 'Start Quiz', body: 'Choose your subjects and practise with a focused quiz. Your completed solo sessions feed your existing progress history.' },
+    { selector: '#results-button', title: 'View Results', body: 'Open your most recent saved quiz result. For long-term trends, subject accuracy, and your study streak, use My Progress.' },
     { selector: '#progress-button', title: 'My Progress and study streak', body: 'Review your results, subject accuracy, and streak. The streak uses the same completed practice activity as your Progress page.' },
     { selector: '#join-quiz-button', title: 'Join Quiz', body: 'Use Join Quiz when a teacher, friend, or host shares a quiz code with you. Enter the code to join their live quiz room.' },
     { selector: '#create-quiz-button', title: 'Create Quiz', body: 'Create Quiz lets you set up your own quiz room and invite other students to join with its quiz code.' },
     { selector: '#leaderboard-button', title: 'Leaderboard', body: 'The Leaderboard compares submitted scores from shared quizzes and Championships so you can see how your results rank.' },
+    ...(premiumActive ? [{ selector: '#group-chat-button', title: 'Group Chat', body: 'Join the study chat rooms to discuss learning with other students. Group Chat is a Premium feature.' }] : []),
     { selector: '#novel-button', title: 'UTME Novel Study', body: 'Open the Novel Study tools and chapter practice when you want a reading-focused session.' },
     { selector: '.pp-assistant-launcher', title: 'Pilot AI Tutor', body: 'Use the small floating Pilot AI Tutor / Ask PrepPilot button beside the install shortcut to open the assistant. There is no extra AI Tutor tile on your dashboard.' },
 

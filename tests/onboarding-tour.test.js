@@ -20,10 +20,12 @@ test('students can replay the tour and it points to the existing floating Tutor 
   assert.match(source, /small floating Pilot AI Tutor/);
 });
 
-test('tour explains joining quizzes, creating quizzes and the leaderboard', () => {
+test('tour explains results, joining and creating quizzes, leaderboard, and Premium group chat', () => {
+  assert.match(source, /selector: '#results-button', title: 'View Results'/);
   assert.match(source, /selector: '#join-quiz-button', title: 'Join Quiz'/);
   assert.match(source, /selector: '#create-quiz-button', title: 'Create Quiz'/);
   assert.match(source, /selector: '#leaderboard-button', title: 'Leaderboard'/);
+  assert.match(source, /premiumActive \? \[\{ selector: '#group-chat-button'/);
 });
 
 test('tour covers current quiz, progress/streak, novel, Premium, Championship and notifications', () => {
