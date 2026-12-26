@@ -25,7 +25,6 @@ const leaderboardButton = document.getElementById('leaderboard-button');
 const novelButton = document.getElementById('novel-button');
 const joinQuizButton = document.getElementById('join-quiz-button');
 const createQuizButton = document.getElementById('create-quiz-button');
-const adminLoginButton = document.getElementById('admin-login-button');
 const logoutButton = document.getElementById('logout-button');
 
 // ======================================
@@ -106,8 +105,6 @@ if (leaderboardButton) {
 if (novelButton) {
     novelButton.addEventListener('click', () => { window.location.href = 'novel.html'; });
 }
-const tutorButton = document.getElementById('tutor-button');
-if (tutorButton) tutorButton.addEventListener('click', () => { window.location.href = 'tutor.html'; });
 
 // ======================================
 // JOIN QUIZ (MULTIPLAYER)
@@ -129,15 +126,6 @@ if (createQuizButton) {
     });
 }
 
-// ======================================
-// ADMIN LOGIN
-// ======================================
-
-if (adminLoginButton) {
-    adminLoginButton.addEventListener('click', function () {
-        window.location.href = 'admin-login.html';
-    });
-}
 
 // ======================================
 // LOGOUT

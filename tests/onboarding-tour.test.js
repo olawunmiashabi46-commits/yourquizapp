@@ -12,18 +12,26 @@ test('onboarding is scoped to the signed-in student and remembered per account',
   assert.match(source, /closeTour\('dismissed'\)/);
 });
 
-test('students can replay the tour and dashboard exposes the current Tutor entry point', () => {
+test('students can replay the tour and it points to the existing floating Tutor launcher', () => {
   assert.match(dashboard, /id="pp-tour-replay"/);
-  assert.match(dashboard, /id="tutor-button"/);
-  assert.match(source, /#tutor-button/);
+  assert.doesNotMatch(dashboard, /id="tutor-button"/);
+  assert.doesNotMatch(dashboard, /id="admin-login-button"/);
+  assert.match(source, /\.pp-assistant-launcher/);
+  assert.match(source, /small floating Pilot AI Tutor/);
 });
 
-test('tour covers current quiz, progress/streak, novel, Premium and Championship experiences', () => {
+test('tour explains joining quizzes, creating quizzes and the leaderboard', () => {
+  assert.match(source, /selector: '#join-quiz-button', title: 'Join Quiz'/);
+  assert.match(source, /selector: '#create-quiz-button', title: 'Create Quiz'/);
+  assert.match(source, /selector: '#leaderboard-button', title: 'Leaderboard'/);
+});
+
+test('tour covers current quiz, progress/streak, novel, Premium, Championship and notifications', () => {
   for (const selector of ['#start-quiz-button', '#progress-button', '#novel-button', '#upgrade-button']) {
     assert.ok(source.includes(selector), `missing tour target ${selector}`);
   }
   assert.match(source, /title: 'Championships'/);
-  assert.match(source, /title: 'AI Tutor'/);
+  assert.match(source, /title: 'Pilot AI Tutor'/);
   assert.match(source, /#pp-notification-bell/);
   assert.match(source, /title: 'Notification Centre'/);
 });

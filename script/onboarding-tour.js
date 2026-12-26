@@ -7,8 +7,12 @@ if (!student?.id) {
     { selector: '.dashboard-header', title: 'Welcome to PrepPilot', body: 'Your dashboard brings together your study momentum and the next useful step. This short tour shows you where to begin.' },
     { selector: '#start-quiz-button', title: 'Start Quiz', body: 'Choose your subjects and practise with a focused quiz. Your completed solo sessions feed your existing progress history.' },
     { selector: '#progress-button', title: 'My Progress and study streak', body: 'Review your results, subject accuracy, and streak. The streak uses the same completed practice activity as your Progress page.' },
+    { selector: '#join-quiz-button', title: 'Join Quiz', body: 'Use Join Quiz when a teacher, friend, or host shares a quiz code with you. Enter the code to join their live quiz room.' },
+    { selector: '#create-quiz-button', title: 'Create Quiz', body: 'Create Quiz lets you set up your own quiz room and invite other students to join with its quiz code.' },
+    { selector: '#leaderboard-button', title: 'Leaderboard', body: 'The Leaderboard compares submitted scores from shared quizzes and Championships so you can see how your results rank.' },
     { selector: '#novel-button', title: 'UTME Novel Study', body: 'Open the Novel Study tools and chapter practice when you want a reading-focused session.' },
-    { selector: '#tutor-button', title: 'AI Tutor', body: 'Open the Tutor workspace for supported study help. Premium and internet requirements still apply.' },
+    { selector: '.pp-assistant-launcher', title: 'Pilot AI Tutor', body: 'Use the small floating Pilot AI Tutor / Ask PrepPilot button beside the install shortcut to open the assistant. There is no extra AI Tutor tile on your dashboard.' },
+
     { selector: '#upgrade-button', title: 'Premium', body: 'See the current Premium features and plan details. Payment and activation continue through the existing verified flow.' },
     { selector: '.dashboard-event-stack', title: 'Championships', body: 'When a Championship is scheduled for your eligibility, its announcement appears here. Open it to review dates, registration, instructions, and the published cash-prize information.', optional: true },
     { selector: '#pp-notification-bell', title: 'Notification Centre', body: 'Open your updates, mark them as read, and manage Championship, study, streak, reminder-time, study-day, and quiet-hour preferences.' },
@@ -18,7 +22,7 @@ if (!student?.id) {
   let current = 0;
   let backdrop, card, highlight;
   const replayButton = document.getElementById('pp-tour-replay');
-  replayButton?.addEventListener('click', () => showTour(true));
+  replayButton?.addEventListener('click', () => showTour());
 
   function clearHighlight() {
     highlight?.classList.remove('pp-tour-target-highlight');
@@ -30,7 +34,7 @@ if (!student?.id) {
     backdrop = card = null;
     if (status) localStorage.setItem(storageKey, status);
   }
-  function showTour(replay = false) {
+  function showTour() {
     if (backdrop) return;
     current = 0;
     backdrop = document.createElement('div');
@@ -55,13 +59,16 @@ if (!student?.id) {
     if (event.key === 'ArrowLeft' && backdrop) card.querySelector('.pp-tour-back')?.click();
   }
   document.addEventListener('keydown', onKeydown);
-  function render(index) {
+  function render(index, targetRetries = 0) {
     clearHighlight();
     current = Math.max(0, Math.min(index, steps.length - 1));
     const step = steps[current];
     const target = step.title === 'Championships'
       ? document.querySelector('#champ-banner-premium:not([style*="display: none"]), #champ-banner-free:not([style*="display: none"])') || document.querySelector('.dashboard-hero-copy')
       : document.querySelector(step.selector);
+    if (!target && step.selector === '.pp-assistant-launcher' && targetRetries < 15) {
+      setTimeout(() => { if (backdrop && current === index) render(index, targetRetries + 1); }, 120);
+    }
     if (target && target.getClientRects().length && getComputedStyle(target).display !== 'none') {
       highlight = target;
       target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
@@ -86,6 +93,6 @@ if (!student?.id) {
   }
 
   if (!localStorage.getItem(storageKey)) {
-    window.addEventListener('load', () => setTimeout(() => showTour(false), 650), { once: true });
+    window.addEventListener('load', () => setTimeout(() => showTour(), 650), { once: true });
   }
 }
